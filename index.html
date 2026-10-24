@@ -108,9 +108,9 @@ function defaults() {
     v: 1, name: '', instructions: '', memory: [], candidates: [], folders: [], chats: [],
     providers: [{
       id: 'gemini', name: 'Gemini', type: 'gemini', base: '', key: '',
-      models: [{ id: 'gemini-2.5-flash', free: true }, { id: 'gemini-2.5-flash-lite', free: true }, { id: 'gemini-2.5-pro', free: false }],
+      models: [{ id: 'gemini-3.5-flash-lite', free: true }],
     }],
-    cheapModel: '', historyN: 20, memLimit: 2000, currentModel: 'gemini|gemini-2.5-flash',
+    cheapModel: '', historyN: 20, memLimit: 2000, currentModel: 'gemini|gemini-3.5-flash-lite',
     usage: { date: today(), c: {} },
   };
 }
@@ -197,7 +197,7 @@ const ANTH = 'https://api.anthropic.com/v1';
 
 function buildSystem() {
   const parts = [];
-  if (S.name.trim()) parts.push('사용자를 "' + S.name.trim() + '"(이)라고 불러 주세요.');
+  if (S.name.trim()) parts.push('당신은 AI 어시스턴트이고, 대화 상대(사용자)의 이름은 "' + S.name.trim() + '"입니다. 상대를 "' + S.name.trim() + '"(이)라고 부르세요. 이 이름은 당신의 이름이 아닙니다.');
   if (S.instructions.trim()) parts.push('[공통 지침]\n' + S.instructions.trim());
   if (S.memory.length) {
     let used = 0; const lines = [];
@@ -215,7 +215,7 @@ function buildRequest(p, mid, msgs, system) {
       url: GEMINI + '/models/' + encodeURIComponent(mid) + ':generateContent',
       init: { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': p.key }, body: JSON.stringify(body) },
       parse: j => {
-        const t = (j.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join('');
+        const t = (j.candidates?.[0]?.content?.parts || []).filter(x => !x.thought).map(x => x.text || '').join('');
         if (t) return t;
         if (j.promptFeedback?.blockReason) throw new Error('응답이 차단됐어요 (' + j.promptFeedback.blockReason + ')');
         return '';
@@ -363,6 +363,7 @@ function listView(top, main) {
   chip('all', '전체'); chip('none', '미분류');
   S.folders.forEach(f => chip(f.id, f.name));
   chips.append(el('button', { class: 'chip', text: '+ 폴더', onclick: addFolder }));
+  if (!S.providers.some(p => p.key)) main.append(onboardCard());
   main.append(chips);
 
   const f = S.folders.find(x => x.id === ui.folder);
@@ -408,6 +409,36 @@ function listView(top, main) {
         })()));
     main.append(bar);
   }
+}
+function onboardCard() {
+  const gp = S.providers.find(p => p.type === 'gemini');
+  const inp = el('input', { type: 'password', placeholder: 'Gemini API 키 붙여넣기', autocomplete: 'off' });
+  const btn = el('button', { class: 'btn pri', text: '시작하기' });
+  btn.onclick = async () => {
+    const k = inp.value.trim();
+    if (!k) { toast('키를 붙여넣어 주세요.'); return; }
+    if (!gp) { toast('설정 탭에서 Gemini를 먼저 추가하세요.'); return; }
+    gp.key = k; save(); btn.disabled = true; btn.textContent = '확인 중…';
+    try {
+      const ids = await fetchModelList(gp);
+      for (const id of ids) if (!gp.models.some(m => m.id === id)) gp.models.push({ id, free: guessFree(gp, id) });
+      const pick = ids.find(id => /^gemini-3.*flash/.test(id)) || ids.find(id => /flash/.test(id)) || ids[0];
+      if (pick) S.currentModel = mkey(gp.id, pick);
+      save(); render(); toast('준비 완료! + 새 대화로 시작하세요.');
+    } catch (e) {
+      gp.key = ''; save(); btn.disabled = false; btn.textContent = '시작하기';
+      toast('키를 확인하지 못했어요. 다시 붙여넣어 보세요.');
+    }
+  };
+  return el('div', { class: 'card' },
+    el('h3', { text: '처음이시네요! 무료 Gemini 키로 시작해요' }),
+    el('ol', { style: 'margin:6px 0 10px;padding-left:20px' },
+      el('li', null, 'AI Studio(aistudio.google.com)에 구글 계정으로 들어가요.'),
+      el('li', null, '“Get API key”에서 키를 만들고 복사해요. 카드 등록은 필요 없어요.'),
+      el('li', null, '아래에 붙여넣고 “시작하기”를 눌러요.')),
+    el('a', { href: 'https://aistudio.google.com/apikey', target: '_blank', rel: 'noopener', text: 'AI Studio 열기 ›', style: 'color:var(--accent);display:inline-block;margin-bottom:10px' }),
+    inp, el('div', { style: 'margin-top:8px' }, btn),
+    el('div', { class: 'muted', style: 'margin-top:8px', text: '키는 이 폰 브라우저에만 저장돼요. 무료 등급은 입력한 내용이 구글의 서비스 개선에 쓰일 수 있으니, 민감한 내용은 보내지 마세요.' }));
 }
 async function textDialog(title, initial) {
   return new Promise(res => {
@@ -503,15 +534,19 @@ function profileView(main) {
 }
 
 function settingsView(main) {
-  S.providers.forEach(p => main.append(providerCard(p)));
-  const sel = el('select', null, Object.entries(PRESETS).map(([k, v]) => el('option', { value: k, text: v.name })));
-  main.append(el('div', { class: 'card' }, el('h3', { text: '제공자 추가' }),
-    el('div', { class: 'row' }, el('div', { style: 'flex:1;min-width:0' }, sel),
-      el('button', { class: 'btn pri', text: '추가', onclick: () => {
-        const pr = PRESETS[sel.value];
-        S.providers.push({ id: uid(), name: pr.name, type: pr.type, base: pr.base, key: '', models: [] });
-        save(); render(); toast('추가했어요. 키를 입력하고 모델 목록을 불러오세요.');
-      } }))));
+  S.providers.filter(p => p.type === 'gemini').forEach(p => main.append(providerCard(p)));
+  const sel = el('select', null, Object.entries(PRESETS).filter(([k]) => k !== 'gemini').map(([k, v]) => el('option', { value: k, text: v.name })));
+  const adv = el('details', { class: 'card', open: S.providers.some(p => p.type !== 'gemini') },
+    el('summary', { text: '고급: 다른 AI 연결 (Claude·GPT·OpenRouter 등)', style: 'font-weight:600;cursor:pointer' }),
+    el('div', { class: 'muted', style: 'margin:8px 0', text: '대부분 결제가 필요해요. 처음엔 Gemini만으로 충분해요.' }));
+  S.providers.filter(p => p.type !== 'gemini').forEach(p => adv.append(providerCard(p)));
+  adv.append(el('div', { class: 'row', style: 'margin-top:8px' }, el('div', { style: 'flex:1;min-width:0' }, sel),
+    el('button', { class: 'btn pri', text: '추가', onclick: () => {
+      const pr = PRESETS[sel.value];
+      S.providers.push({ id: uid(), name: pr.name, type: pr.type, base: pr.base, key: '', models: [] });
+      save(); render(); toast('추가했어요. 키를 입력하고 모델 목록을 불러오세요.');
+    } })));
+  main.append(adv);
 
   const cheap = modelSelect(S.cheapModel, v => { S.cheapModel = v; save(); }, true);
   cheap.prepend(el('option', { value: '', text: '(대화 중인 모델 그대로)', selected: !S.cheapModel }));
