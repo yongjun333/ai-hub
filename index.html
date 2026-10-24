@@ -81,6 +81,12 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
 .mem{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
 .mem:last-child{border:0}
 .mem span{flex:1;min-width:0;overflow-wrap:anywhere}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:40;display:flex;flex-direction:column;max-width:720px;margin:0 auto;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.item.sel{border-color:var(--accent)}
+details.card>summary{cursor:pointer;font-weight:700;list-style:none}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::before{content:'▸ ';color:var(--muted)}
+details.card[open]>summary::before{content:'▾ '}
 .empty{text-align:center;color:var(--muted);padding:40px 12px}
 .spin{display:inline-block;animation:p 1s infinite}
 @keyframes p{50%{opacity:.3}}
@@ -110,7 +116,7 @@ function defaults() {
       id: 'gemini', name: 'Gemini', type: 'gemini', base: '', key: '',
       models: [{ id: 'gemini-3.5-flash-lite', free: true }],
     }],
-    cheapModel: '', historyN: 20, memLimit: 2000, currentModel: 'gemini|gemini-3.5-flash-lite',
+    cheapModel: '', historyN: 20, memLimit: 2000, maxTokens: 4096, fav: [], currentModel: 'gemini|gemini-3.5-flash-lite',
     usage: { date: today(), c: {} },
   };
 }
@@ -127,7 +133,7 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
   catch (e) { if (!saveWarned) { saveWarned = true; toast('저장 공간을 쓸 수 없어요. 설정에서 백업 파일을 받아 두세요.'); } }
 }
-const ui = { tab: 'chats', chatId: null, folder: 'all', select: false, sel: new Set(), busy: false };
+const ui = { tab: 'chats', chatId: null, folder: 'all', select: false, sel: new Set(), busy: false, openProv: new Set(), openModels: new Set() };
 
 /* ===== DOM 도우미 ===== */
 const $ = (s, e = document) => e.querySelector(s);
@@ -177,18 +183,42 @@ function usageToday() {
   return S.usage.c;
 }
 function bump(k) { const c = usageToday(); c[k] = (c[k] || 0) + 1; }
-function modelSelect(value, onchange, withBadge = true) {
-  const s = el('select', { onchange: e => onchange(e.target.value) });
-  for (const p of S.providers) {
-    if (!p.models.length) continue;
-    const g = el('optgroup', { label: p.name });
-    for (const m of p.models) {
-      const k = mkey(p.id, m.id);
-      g.append(el('option', { value: k, text: (withBadge ? (m.free ? '[무료] ' : '[유료] ') : '') + m.id, selected: k === value }));
+function tagEl(free) { return el('span', { class: 'tag ' + (free ? 'free' : 'paid'), text: free ? '무료' : '유료' }); }
+function modelButton(value, onPick, opts = {}) {
+  const x = allModels().find(a => a.key === value);
+  const b = el('button', { class: 'btn', style: 'flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', onclick: () => openPicker(value, onPick, opts) },
+    x ? [tagEl(x.m.free), ' ' + x.m.id] : (opts.none || '모델 선택'));
+  return b;
+}
+function openPicker(value, onPick, opts = {}) {
+  let q = '', f = 'all';
+  const list = el('div', { style: 'flex:1;overflow-y:auto;padding:4px 16px 24px;min-height:0' });
+  const chips = el('div', { class: 'chips', style: 'margin-top:8px' });
+  const search = el('input', { type: 'text', placeholder: '모델 검색 (예: flash, claude, gemma)', oninput: e => { q = e.target.value.trim().toLowerCase(); draw(); } });
+  const o = el('div', { class: 'sheet' },
+    el('div', { class: 'top' }, el('h1', { text: '모델 선택' }), el('button', { class: 'btn sm', text: '닫기', onclick: () => o.remove() })),
+    el('div', { style: 'padding:10px 16px 0' }, search, chips), list);
+  const pick = k => { o.remove(); onPick(k); };
+  function draw() {
+    chips.replaceChildren(...[['all', '전체'], ['free', '무료'], ['paid', '유료'], ['fav', '★ 즐겨찾기']].map(([id, l]) =>
+      el('button', { class: 'chip' + (f === id ? ' on' : ''), text: l, onclick: () => { f = id; draw(); } })));
+    list.replaceChildren();
+    if (opts.none && !q) list.append(el('div', { class: 'item' + (!value ? ' sel' : ''), onclick: () => pick('') }, el('div', null, el('div', { class: 't', text: opts.none }))));
+    const fav = new Set(S.fav);
+    let items = allModels().filter(x => (f === 'all' || (f === 'free' && x.m.free) || (f === 'paid' && !x.m.free) || (f === 'fav' && fav.has(x.key)))
+      && (!q || (x.p.name + ' ' + x.m.id).toLowerCase().includes(q)));
+    if (f === 'all' && !q) items = items.filter(x => fav.has(x.key)).concat(items.filter(x => !fav.has(x.key)));
+    const total = items.length; items = items.slice(0, 120);
+    if (!items.length) list.append(el('div', { class: 'empty', text: '맞는 모델이 없어요.' }));
+    for (const x of items) {
+      list.append(el('div', { class: 'item' + (x.key === value ? ' sel' : ''), style: 'align-items:center' },
+        el('div', { onclick: () => pick(x.key) }, el('div', { class: 't', text: x.m.id }), el('div', { class: 's', text: x.p.name })),
+        tagEl(x.m.free),
+        el('button', { class: 'btn sm', text: fav.has(x.key) ? '★' : '☆', onclick: e => { e.stopPropagation(); S.fav = fav.has(x.key) ? S.fav.filter(k => k !== x.key) : S.fav.concat(x.key); save(); const st = list.scrollTop; draw(); list.scrollTop = st; } })));
     }
-    s.append(g);
+    if (total > 120) list.append(el('div', { class: 'muted', style: 'text-align:center;padding:8px', text: total + '개 중 120개만 보여요. 검색어로 좁혀 보세요.' }));
   }
-  return s;
+  document.body.append(o); draw(); search.focus();
 }
 
 /* ===== AI 호출 (제공자별 어댑터) ===== */
@@ -223,7 +253,7 @@ function buildRequest(p, mid, msgs, system) {
     };
   }
   if (p.type === 'anthropic') {
-    const body = { model: mid, max_tokens: 4096, messages: msgs.map(m => ({ role: m.role, content: m.content })) };
+    const body = { model: mid, max_tokens: S.maxTokens || 4096, messages: msgs.map(m => ({ role: m.role, content: m.content })) };
     if (system) body.system = system;
     return {
       url: ANTH + '/messages',
@@ -232,9 +262,11 @@ function buildRequest(p, mid, msgs, system) {
     };
   }
   const messages = (system ? [{ role: 'system', content: system }] : []).concat(msgs.map(m => ({ role: m.role, content: m.content })));
+  const obody = { model: mid, messages };
+  if (/openrouter\.ai/.test(p.base)) obody.max_tokens = S.maxTokens || 4096;
   return {
     url: p.base.replace(/\/+$/, '') + '/chat/completions',
-    init: { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + p.key }, body: JSON.stringify({ model: mid, messages }) },
+    init: { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + p.key }, body: JSON.stringify(obody) },
     parse: j => {
       const c = j.choices?.[0]?.message?.content;
       return Array.isArray(c) ? c.map(x => x.text || '').join('') : (c || '');
@@ -256,7 +288,8 @@ async function callAI(k, msgs, system) {
   try { j = JSON.parse(txt); } catch (e) {}
   if (!res.ok) {
     const m = j?.error?.message || j?.message || txt.slice(0, 200);
-    throw new Error('오류 ' + res.status + ': ' + m);
+    const hint = (res.status === 401 || res.status === 403) ? '키가 올바르지 않거나 권한이 없어요. ' : res.status === 402 ? '크레딧이 부족해요. 충전하거나 무료 모델을 쓰세요. ' : res.status === 429 ? '요청이 많거나 무료 한도를 넘었어요. 잠시 후 다시 시도하세요. ' : '';
+    throw new Error(hint + '(오류 ' + res.status + ') ' + m);
   }
   if (!j) throw new Error('응답을 읽을 수 없어요.');
   return r.parse(j);
@@ -270,10 +303,12 @@ async function fetchModelList(p) {
   const res = await fetch(url, { headers });
   const j = await res.json().catch(() => null);
   if (!res.ok) throw new Error('오류 ' + res.status + ': ' + (j?.error?.message || ''));
-  let ids;
-  if (p.type === 'gemini') ids = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, ''));
-  else ids = (j.data || []).map(m => m.id);
-  return ids;
+  if (p.type === 'gemini') return (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => ({ id: m.name.replace(/^models\//, '') }));
+  return (j.data || []).map(m => {
+    const pr = m.pricing;
+    const free = pr && pr.prompt != null ? (Number(pr.prompt) === 0 && Number(pr.completion) === 0) : undefined;
+    return { id: m.id, free };
+  });
 }
 function guessFree(p, id) {
   if (p.type === 'gemini') return /flash/.test(id);
@@ -420,7 +455,8 @@ function onboardCard() {
     if (!gp) { toast('설정 탭에서 Gemini를 먼저 추가하세요.'); return; }
     gp.key = k; save(); btn.disabled = true; btn.textContent = '확인 중…';
     try {
-      const ids = await fetchModelList(gp);
+      const list = await fetchModelList(gp);
+      const ids = list.map(x => x.id);
       for (const id of ids) if (!gp.models.some(m => m.id === id)) gp.models.push({ id, free: guessFree(gp, id) });
       const pick = ids.find(id => /^gemini-3.*flash/.test(id)) || ids.find(id => /flash/.test(id)) || ids[0];
       if (pick) S.currentModel = mkey(gp.id, pick);
@@ -496,8 +532,9 @@ function chatView() {
     el('input', { id: 'ttl', class: 'ttl', type: 'text', value: c.title, onchange: e => { c.title = e.target.value.trim() || '새 대화'; save(); } }),
     el('button', { class: 'btn sm', text: '기억 뽑기', onclick: () => extractMemory(c) }),
     el('button', { class: 'btn sm danger', text: '삭제', onclick: async () => { if (await ask('이 대화를 삭제할까요?')) { S.chats = S.chats.filter(x => x.id !== c.id); save(); ui.chatId = null; render(); } } }));
+  const mkBtn = () => modelButton(c.model, v => { if (!v) return; c.model = v; S.currentModel = v; save(); drawCounter(); hint.textContent = lightHint(ta.value, v); sub.firstChild.replaceWith(mkBtn()); });
   const sub = el('div', { class: 'sub' },
-    modelSelect(c.model, v => { c.model = v; S.currentModel = v; save(); drawCounter(); hint.textContent = lightHint(ta.value, v); }),
+    mkBtn(),
     (() => { const s = el('select', { style: 'max-width:42%', onchange: e => { c.folderId = e.target.value; save(); } }, el('option', { value: '', text: '미분류' }), S.folders.map(f => el('option', { value: f.id, text: f.name, selected: f.id === c.folderId }))); return s; })());
   const comp = el('div', { class: 'composer' }, hint, el('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:6px' }, counter), el('div', { class: 'row' }, el('div', { style: 'flex:1;min-width:0' }, ta), sendBtn));
   const wrap = el('div', { class: 'chat' }, head, sub, box, comp);
@@ -548,9 +585,10 @@ function settingsView(main) {
     } })));
   main.append(adv);
 
-  const cheap = modelSelect(S.cheapModel, v => { S.cheapModel = v; save(); }, true);
-  cheap.prepend(el('option', { value: '', text: '(대화 중인 모델 그대로)', selected: !S.cheapModel }));
+  const cheap = el('div', { class: 'row' }, modelButton(S.cheapModel, v => { S.cheapModel = v; save(); render(); }, { none: '(대화 중인 모델 그대로)' }));
   main.append(el('div', { class: 'card' }, el('h3', { text: '자동 제목·기억 후보용 모델' }), cheap,
+    el('label', { class: 'f', text: '답변 최대 길이(토큰) — Claude·OpenRouter에 적용. 작게 하면 잔액이 적어도 돼요' }),
+    el('input', { type: 'number', value: S.maxTokens, min: 256, max: 32000, onchange: e => { S.maxTokens = Math.max(256, +e.target.value || 4096); save(); } }),
     el('label', { class: 'f', text: '대화 기록을 매번 몇 개까지 보낼까요 (길수록 비용·사용량↑)' }),
     el('input', { type: 'number', value: S.historyN, min: 2, max: 200, onchange: e => { S.historyN = Math.max(2, +e.target.value || 20); save(); } }),
     el('label', { class: 'f', text: '기억 전달 글자 수 한도' }),
@@ -574,32 +612,45 @@ function settingsView(main) {
 }
 
 function providerCard(p) {
-  const c = el('div', { class: 'card' });
-  c.append(el('div', { class: 'row', style: 'justify-content:space-between' },
-    el('input', { type: 'text', value: p.name, style: 'font-weight:700;flex:1', onchange: e => { p.name = e.target.value || p.name; save(); } }),
-    el('span', { class: 'tag', text: p.type === 'gemini' ? 'Gemini 방식' : p.type === 'anthropic' ? 'Claude 방식' : 'OpenAI 호환' })));
+  const nFree = p.models.filter(m => m.free).length;
+  const c = el('details', { class: 'card', open: ui.openProv.has(p.id) || !p.key, ontoggle: () => { c.open ? ui.openProv.add(p.id) : ui.openProv.delete(p.id); } });
+  c.append(el('summary', null, p.name + '  ', el('span', { class: 'tag', text: p.type === 'gemini' ? 'Gemini 방식' : p.type === 'anthropic' ? 'Claude 방식' : 'OpenAI 호환' }),
+    el('div', { class: 'muted', style: 'font-weight:400;margin-top:2px', text: '키 ' + (p.key ? '입력됨' : '없음') + ' · 모델 ' + p.models.length + '개 (무료 ' + nFree + ')' })));
+  c.append(el('label', { class: 'f', text: '이름' }), el('input', { type: 'text', value: p.name, onchange: e => { p.name = e.target.value || p.name; save(); } }));
   if (p.type === 'openai') c.append(el('label', { class: 'f', text: '주소 (Base URL)' }), el('input', { type: 'text', value: p.base, placeholder: 'https://.../v1', onchange: e => { p.base = e.target.value.trim(); save(); } }));
   c.append(el('label', { class: 'f', text: 'API 키 (이 기기 브라우저에만 저장)' }),
     el('input', { type: 'password', value: p.key, autocomplete: 'off', placeholder: '여기에 붙여넣기', onchange: e => { p.key = e.target.value.trim(); save(); } }));
-  c.append(el('label', { class: 'f', text: '모델 (무료 표시는 직접 바꿀 수 있어요)' }));
-  if (!p.models.length) c.append(el('div', { class: 'muted', text: '비어 있어요. 아래에서 목록을 불러오거나 직접 추가하세요.' }));
-  p.models.forEach(m => c.append(el('div', { class: 'row', style: 'justify-content:space-between;padding:4px 0' },
-    el('span', { style: 'flex:1;min-width:0;overflow-wrap:anywhere', text: m.id }),
-    el('button', { class: 'tag ' + (m.free ? 'free' : 'paid'), style: 'border:0;cursor:pointer', text: m.free ? '무료' : '유료', onclick: () => { m.free = !m.free; save(); render(); } }),
-    el('button', { class: 'btn sm', text: '✕', onclick: () => { p.models = p.models.filter(x => x !== m); save(); render(); } }))));
+
+  const md = el('details', { style: 'margin-top:12px', open: ui.openModels.has(p.id), ontoggle: () => { md.open ? ui.openModels.add(p.id) : ui.openModels.delete(p.id); } },
+    el('summary', { style: 'cursor:pointer;font-weight:600', text: '모델 목록 보기 / 무료·유료 표시 바꾸기' }));
+  const box = el('div'); let fq = '';
+  function drawModels() {
+    box.replaceChildren();
+    const shown = p.models.filter(m => !fq || m.id.toLowerCase().includes(fq));
+    if (!p.models.length) box.append(el('div', { class: 'muted', text: '비어 있어요. 아래에서 목록을 불러오거나 직접 추가하세요.' }));
+    shown.slice(0, 80).forEach(m => box.append(el('div', { class: 'row', style: 'justify-content:space-between;padding:4px 0;flex-wrap:nowrap' },
+      el('span', { style: 'flex:1;min-width:0;overflow-wrap:anywhere', text: m.id }),
+      el('button', { class: 'tag ' + (m.free ? 'free' : 'paid'), style: 'border:0;cursor:pointer', text: m.free ? '무료' : '유료', onclick: () => { m.free = !m.free; save(); drawModels(); } }),
+      el('button', { class: 'btn sm', text: '✕', onclick: () => { p.models = p.models.filter(x => x !== m); save(); drawModels(); } }))));
+    if (shown.length > 80) box.append(el('div', { class: 'muted', text: shown.length + '개 중 80개만 보여요. 위 검색으로 좁혀 보세요.' }));
+  }
+  drawModels();
+  md.append(el('input', { type: 'text', placeholder: '모델 검색', style: 'margin:8px 0', oninput: e => { fq = e.target.value.trim().toLowerCase(); drawModels(); } }), box);
   const add = el('input', { type: 'text', placeholder: '모델 ID 직접 추가' });
-  c.append(el('div', { class: 'row', style: 'margin-top:8px' }, el('div', { style: 'flex:1;min-width:0' }, add),
+  md.append(el('div', { class: 'row', style: 'margin-top:8px' }, el('div', { style: 'flex:1;min-width:0' }, add),
     el('button', { class: 'btn sm', text: '추가', onclick: () => { const id = add.value.trim(); if (id && !p.models.some(m => m.id === id)) { p.models.push({ id, free: guessFree(p, id) }); save(); render(); } } })));
+  c.append(md);
+
   const fb = el('button', { class: 'btn sm', text: '모델 목록 불러오기', onclick: async () => {
     if (!p.key) { toast('키를 먼저 입력하세요.'); return; }
     fb.disabled = true; fb.textContent = '불러오는 중…';
     try {
-      const ids = await fetchModelList(p);
-      let n = 0; for (const id of ids) if (!p.models.some(m => m.id === id)) { p.models.push({ id, free: guessFree(p, id) }); n++; }
-      save(); render(); toast(n + '개 추가됨 (무료 표시는 추정이니 확인하세요)');
+      const list = await fetchModelList(p);
+      let n = 0; for (const x of list) if (!p.models.some(m => m.id === x.id)) { p.models.push({ id: x.id, free: x.free ?? guessFree(p, x.id) }); n++; }
+      save(); ui.openProv.add(p.id); render(); toast(n + '개 추가됨 (무료 표시가 맞는지 확인하세요)');
     } catch (e) { toast('실패: ' + (e.message.startsWith('오류') ? e.message : '요청이 닿지 않았어요(CORS 가능성)')); fb.disabled = false; fb.textContent = '모델 목록 불러오기'; }
   } });
-  c.append(el('div', { class: 'row', style: 'margin-top:10px;justify-content:space-between' }, fb,
+  c.append(el('div', { class: 'row', style: 'margin-top:12px;justify-content:space-between' }, fb,
     el('button', { class: 'btn sm danger', text: '제공자 삭제', onclick: async () => {
       if (await ask('“' + p.name + '” 제공자를 삭제할까요?')) { S.providers = S.providers.filter(x => x !== p); S.chats.forEach(ch => { if (ch.model.startsWith(p.id + '|')) ch.model = allModels()[0]?.key || ''; }); save(); render(); }
     } })));
