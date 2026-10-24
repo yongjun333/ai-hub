@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f4ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI 허브">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233b5bdb'/%3E%3Ccircle cx='32' cy='32' r='9' fill='white'/%3E%3Ccircle cx='15' cy='18' r='5' fill='white' opacity='.7'/%3E%3Ccircle cx='49' cy='18' r='5' fill='white' opacity='.7'/%3E%3Ccircle cx='32' cy='52' r='5' fill='white' opacity='.7'/%3E%3C/svg%3E">
+<title>AI 허브</title>
+<style>
+:root{
+  --bg:#f5f4ef;--card:#fff;--fg:#1d1d1b;--muted:#77756e;--line:#e3e1d8;
+  --accent:#3b5bdb;--accent-fg:#fff;--bubble-u:#3b5bdb;--bubble-u-fg:#fff;--bubble-a:#ecebe4;
+  --danger:#c92a2a;--ok:#2b8a3e;--warn:#b26a00;--tag:#e9ecff;--tag-fg:#2f48b0;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141413;--card:#1e1e1c;--fg:#ecebe6;--muted:#9a978e;--line:#2e2d2a;
+  --accent:#7b93ff;--accent-fg:#10131f;--bubble-u:#4a63d6;--bubble-u-fg:#fff;--bubble-a:#26251f;
+  --danger:#ff7b7b;--ok:#6fcf86;--warn:#f0b35a;--tag:#262b4a;--tag-fg:#b5c1ff;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141413;--card:#1e1e1c;--fg:#ecebe6;--muted:#9a978e;--line:#2e2d2a;
+  --accent:#7b93ff;--accent-fg:#10131f;--bubble-u:#4a63d6;--bubble-u-fg:#fff;--bubble-a:#26251f;
+  --danger:#ff7b7b;--ok:#6fcf86;--warn:#f0b35a;--tag:#262b4a;--tag-fg:#b5c1ff;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:720px;margin:0 auto;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+.top h1{font-size:18px;margin:0;flex:1;font-weight:700;letter-spacing:-.01em}
+.main{flex:1;overflow-y:auto;padding:12px 16px 24px;min-height:0}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{flex:1;background:none;border:0;padding:12px 4px;color:var(--muted);font-weight:600}
+.tabs button.on{color:var(--accent)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:38px}
+.btn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.sm{padding:4px 10px;min-height:30px;font-size:13px}
+.btn:disabled{opacity:.5}
+input[type=text],input[type=password],input[type=number],textarea,select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 11px;min-width:0}
+textarea{resize:vertical;min-height:80px}
+label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.card h3{margin:0 0 6px;font-size:15px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.grow>*{flex:1}
+.muted{color:var(--muted);font-size:13px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.item{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:8px;cursor:pointer}
+.item .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .s{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item>div{min-width:0;flex:1}
+.item input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--tag);color:var(--tag-fg);font-weight:600}
+.tag.free{background:#e3f6e8;color:var(--ok)}
+.tag.paid{background:#fff1dc;color:var(--warn)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.free{background:#1c3324}:root:not([data-theme="light"]) .tag.paid{background:#38290f}}
+.chat{display:flex;flex-direction:column;height:100dvh}
+.chat .msgs{flex:1;overflow-y:auto;padding:12px 16px;min-height:0;display:flex;flex-direction:column;gap:10px}
+.b{max-width:88%;padding:9px 13px;border-radius:16px;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.b.u{align-self:flex-end;background:var(--bubble-u);color:var(--bubble-u-fg);border-bottom-right-radius:5px}
+.b.a{align-self:flex-start;background:var(--bubble-a);border-bottom-left-radius:5px}
+.b.err{align-self:stretch;max-width:100%;border:1px solid var(--danger);color:var(--danger);background:transparent;border-radius:12px}
+.b small{display:block;color:var(--muted);margin-top:4px;font-size:11px}
+.composer{border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.composer textarea{min-height:44px;max-height:140px}
+.hint{font-size:12px;color:var(--warn);min-height:16px;margin-bottom:4px}
+.sub{display:flex;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line)}
+.sub select{flex:1}
+.ttl{border:0!important;background:transparent!important;font-weight:700;font-size:16px;padding:6px 4px!important}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px;z-index:50}
+.dlg{background:var(--card);border-radius:16px;padding:18px;max-width:340px;width:100%}
+.dlg p{margin:0 0 14px;white-space:pre-wrap}
+.dlg .row{justify-content:flex-end}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:#222;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;z-index:60;max-width:90vw}
+.mem{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
+.mem:last-child{border:0}
+.mem span{flex:1;min-width:0;overflow-wrap:anywhere}
+.empty{text-align:center;color:var(--muted);padding:40px 12px}
+.spin{display:inline-block;animation:p 1s infinite}
+@keyframes p{50%{opacity:.3}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ===== 상태 ===== */
+const KEY = 'aihub.v1';
+const uid = () => Math.random().toString(36).slice(2, 10);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+const PRESETS = {
+  gemini:     { name: 'Gemini',     type: 'gemini',    base: '' },
+  openrouter: { name: 'OpenRouter', type: 'openai',    base: 'https://openrouter.ai/api/v1' },
+  openai:     { name: 'OpenAI',     type: 'openai',    base: 'https://api.openai.com/v1' },
+  anthropic:  { name: 'Claude',     type: 'anthropic', base: '' },
+  custom:     { name: '직접 추가',   type: 'openai',    base: '' },
+};
+
+function defaults() {
+  return {
+    v: 1, name: '', instructions: '', memory: [], candidates: [], folders: [], chats: [],
+    providers: [{
+      id: 'gemini', name: 'Gemini', type: 'gemini', base: '', key: '',
+      models: [{ id: 'gemini-2.5-flash', free: true }, { id: 'gemini-2.5-flash-lite', free: true }, { id: 'gemini-2.5-pro', free: false }],
+    }],
+    cheapModel: '', historyN: 20, memLimit: 2000, currentModel: 'gemini|gemini-2.5-flash',
+    usage: { date: today(), c: {} },
+  };
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return Object.assign(defaults(), JSON.parse(raw));
+  } catch (e) {}
+  return defaults();
+}
+let S = load();
+let saveWarned = false;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { if (!saveWarned) { saveWarned = true; toast('저장 공간을 쓸 수 없어요. 설정에서 백업 파일을 받아 두세요.'); } }
+}
+const ui = { tab: 'chats', chatId: null, folder: 'all', select: false, sel: new Set(), busy: false };
+
+/* ===== DOM 도우미 ===== */
+const $ = (s, e = document) => e.querySelector(s);
+function el(t, p, ...k) {
+  const e = document.createElement(t);
+  if (p) for (const [a, v] of Object.entries(p)) {
+    if (a === 'class') e.className = v;
+    else if (a.startsWith('on')) e.addEventListener(a.slice(2), v);
+    else if (a === 'text') e.textContent = v;
+    else if (a in e) e[a] = v;
+    else e.setAttribute(a, v);
+  }
+  for (const c of k.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+let toastTimer;
+function toast(m) {
+  const old = $('.toast'); if (old) old.remove();
+  const t = el('div', { class: 'toast', text: m }); document.body.append(t);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2800);
+}
+function ask(msg) {
+  return new Promise(res => {
+    const o = el('div', { class: 'ov' }, el('div', { class: 'dlg' },
+      el('p', { text: msg }),
+      el('div', { class: 'row' },
+        el('button', { class: 'btn', text: '취소', onclick: () => { o.remove(); res(false); } }),
+        el('button', { class: 'btn danger', text: '확인', onclick: () => { o.remove(); res(true); } }))));
+    document.body.append(o);
+  });
+}
+
+/* ===== 모델 / 제공자 ===== */
+const mkey = (pid, mid) => pid + '|' + mid;
+function allModels() {
+  const out = [];
+  for (const p of S.providers) for (const m of p.models) out.push({ key: mkey(p.id, m.id), p, m });
+  return out;
+}
+function modelLabel(k) {
+  const f = allModels().find(x => x.key === k);
+  return f ? f.p.name + ' · ' + f.m.id : k;
+}
+function isFree(k) { const f = allModels().find(x => x.key === k); return !!(f && f.m.free); }
+function usageToday() {
+  if (S.usage.date !== today()) S.usage = { date: today(), c: {} };
+  return S.usage.c;
+}
+function bump(k) { const c = usageToday(); c[k] = (c[k] || 0) + 1; }
+function modelSelect(value, onchange, withBadge = true) {
+  const s = el('select', { onchange: e => onchange(e.target.value) });
+  for (const p of S.providers) {
+    if (!p.models.length) continue;
+    const g = el('optgroup', { label: p.name });
+    for (const m of p.models) {
+      const k = mkey(p.id, m.id);
+      g.append(el('option', { value: k, text: (withBadge ? (m.free ? '[무료] ' : '[유료] ') : '') + m.id, selected: k === value }));
+    }
+    s.append(g);
+  }
+  return s;
+}
+
+/* ===== AI 호출 (제공자별 어댑터) ===== */
+const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
+const ANTH = 'https://api.anthropic.com/v1';
+
+function buildSystem() {
+  const parts = [];
+  if (S.name.trim()) parts.push('사용자를 "' + S.name.trim() + '"(이)라고 불러 주세요.');
+  if (S.instructions.trim()) parts.push('[공통 지침]\n' + S.instructions.trim());
+  if (S.memory.length) {
+    let used = 0; const lines = [];
+    for (const m of S.memory) { if (used + m.text.length > S.memLimit) break; lines.push('- ' + m.text); used += m.text.length; }
+    if (lines.length) parts.push('[사용자에 대해 기억해 둔 사실]\n' + lines.join('\n'));
+  }
+  return parts.join('\n\n');
+}
+
+function buildRequest(p, mid, msgs, system) {
+  if (p.type === 'gemini') {
+    const body = { contents: msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })) };
+    if (system) body.systemInstruction = { parts: [{ text: system }] };
+    return {
+      url: GEMINI + '/models/' + encodeURIComponent(mid) + ':generateContent',
+      init: { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': p.key }, body: JSON.stringify(body) },
+      parse: j => {
+        const t = (j.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join('');
+        if (t) return t;
+        if (j.promptFeedback?.blockReason) throw new Error('응답이 차단됐어요 (' + j.promptFeedback.blockReason + ')');
+        return '';
+      },
+    };
+  }
+  if (p.type === 'anthropic') {
+    const body = { model: mid, max_tokens: 4096, messages: msgs.map(m => ({ role: m.role, content: m.content })) };
+    if (system) body.system = system;
+    return {
+      url: ANTH + '/messages',
+      init: { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': p.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify(body) },
+      parse: j => (j.content || []).filter(x => x.type === 'text').map(x => x.text).join(''),
+    };
+  }
+  const messages = (system ? [{ role: 'system', content: system }] : []).concat(msgs.map(m => ({ role: m.role, content: m.content })));
+  return {
+    url: p.base.replace(/\/+$/, '') + '/chat/completions',
+    init: { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + p.key }, body: JSON.stringify({ model: mid, messages }) },
+    parse: j => {
+      const c = j.choices?.[0]?.message?.content;
+      return Array.isArray(c) ? c.map(x => x.text || '').join('') : (c || '');
+    },
+  };
+}
+
+async function callAI(k, msgs, system) {
+  const i = k.indexOf('|'); const pid = k.slice(0, i), mid = k.slice(i + 1);
+  const p = S.providers.find(x => x.id === pid);
+  if (!p) throw new Error('제공자를 찾을 수 없어요. 설정을 확인하세요.');
+  if (!p.key) throw new Error(p.name + ' 키가 비어 있어요. 설정에서 입력하세요.');
+  if (p.type === 'openai' && !p.base) throw new Error(p.name + '의 주소(Base URL)가 비어 있어요.');
+  const r = buildRequest(p, mid, msgs, system);
+  let res;
+  try { res = await fetch(r.url, r.init); }
+  catch (e) { throw new Error('요청이 닿지 않았어요. 인터넷 연결을 확인하거나, 이 제공자가 브라우저 직접 호출(CORS)을 막는 것일 수 있어요.'); }
+  let txt = await res.text(); let j = null;
+  try { j = JSON.parse(txt); } catch (e) {}
+  if (!res.ok) {
+    const m = j?.error?.message || j?.message || txt.slice(0, 200);
+    throw new Error('오류 ' + res.status + ': ' + m);
+  }
+  if (!j) throw new Error('응답을 읽을 수 없어요.');
+  return r.parse(j);
+}
+
+async function fetchModelList(p) {
+  let url, headers = {};
+  if (p.type === 'gemini') { url = GEMINI + '/models?pageSize=200'; headers['x-goog-api-key'] = p.key; }
+  else if (p.type === 'anthropic') { url = ANTH + '/models?limit=100'; headers = { 'x-api-key': p.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }; }
+  else { url = p.base.replace(/\/+$/, '') + '/models'; headers['Authorization'] = 'Bearer ' + p.key; }
+  const res = await fetch(url, { headers });
+  const j = await res.json().catch(() => null);
+  if (!res.ok) throw new Error('오류 ' + res.status + ': ' + (j?.error?.message || ''));
+  let ids;
+  if (p.type === 'gemini') ids = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, ''));
+  else ids = (j.data || []).map(m => m.id);
+  return ids;
+}
+function guessFree(p, id) {
+  if (p.type === 'gemini') return /flash/.test(id);
+  if (p.base.includes('openrouter')) return /:free$/.test(id);
+  return false;
+}
+
+/* ===== 대화 도우미 ===== */
+const cur = () => S.chats.find(c => c.id === ui.chatId);
+function newChat() {
+  const c = { id: uid(), title: '새 대화', folderId: '', model: S.currentModel || (allModels()[0]?.key || ''), msgs: [], updated: Date.now() };
+  S.chats.unshift(c); save(); ui.chatId = c.id; render();
+}
+function trimHistory(msgs) {
+  let h = msgs.slice(-S.historyN);
+  while (h.length && h[0].role !== 'user') h.shift();
+  return h;
+}
+function cheapKey(c) { return S.cheapModel || c.model; }
+
+async function autoTitle(c) {
+  const u = c.msgs.find(m => m.role === 'user')?.content || '';
+  const a = c.msgs.find(m => m.role === 'assistant')?.content || '';
+  c.title = u.replace(/\s+/g, ' ').slice(0, 18) || '새 대화'; save();
+  try {
+    const q = '다음 대화에 어울리는 12자 이내의 한국어 제목만 출력하세요. 따옴표나 설명 없이 제목만.\n\n사용자: ' + u.slice(0, 300) + '\nAI: ' + a.slice(0, 300);
+    const t = (await callAI(cheapKey(c), [{ role: 'user', content: q }], '')).trim().replace(/^["'“‘]|["'”’]$/g, '').split('\n')[0].slice(0, 30);
+    bump(cheapKey(c));
+    if (t) { c.title = t; save(); if (ui.chatId === c.id && $('#ttl')) $('#ttl').value = t; }
+  } catch (e) {}
+}
+
+async function extractMemory(c) {
+  if (c.msgs.length < 2) { toast('대화가 더 있어야 해요.'); return; }
+  const convo = c.msgs.slice(-20).map(m => (m.role === 'user' ? '사용자: ' : 'AI: ') + m.content.slice(0, 600)).join('\n');
+  const known = S.memory.map(m => '- ' + m.text).join('\n') || '(없음)';
+  const q = '아래 대화에서 사용자에 대해 앞으로도 도움이 될 오래가는 사실(취향, 직업, 상황, 선호하는 답변 방식 등)만 최대 5개 뽑아 JSON 문자열 배열로만 출력하세요. 이미 기억된 내용과 겹치거나 일회성 정보는 제외. 없으면 [].\n\n[이미 기억]\n' + known + '\n\n[대화]\n' + convo;
+  toast('기억 후보를 찾는 중…');
+  try {
+    const out = await callAI(cheapKey(c), [{ role: 'user', content: q }], '');
+    bump(cheapKey(c)); save();
+    const m = out.match(/\[[\s\S]*\]/);
+    const arr = m ? JSON.parse(m[0]) : [];
+    let n = 0;
+    for (const t of arr) {
+      const s = String(t).trim();
+      if (s && !S.memory.some(x => x.text === s) && !S.candidates.some(x => x.text === s)) { S.candidates.push({ id: uid(), text: s }); n++; }
+    }
+    save();
+    toast(n ? n + '개 후보를 찾았어요. 프로필 탭에서 확인하세요.' : '새로 기억할 만한 내용이 없어요.');
+  } catch (e) { toast('실패: ' + e.message.slice(0, 80)); }
+}
+
+const HARD = /(분석|코드|프로그램|증명|논문|설계|전략|비교|계획|요약해|번역해|알고리즘|수학|계산)/;
+function lightHint(text, k) {
+  if (!text || text.length > 60 || HARD.test(text)) return '';
+  if (isFree(k)) return '';
+  const free = allModels().find(x => x.m.free);
+  return free ? '가벼운 질문이라 무료 모델(' + free.m.id + ')로 충분해요.' : '';
+}
+
+/* ===== 화면 ===== */
+function render() {
+  const a = $('#app'); a.replaceChildren();
+  if (ui.chatId && cur()) { a.append(chatView()); return; }
+  ui.chatId = null;
+  const titles = { chats: '대화', profile: '프로필', settings: '설정' };
+  const top = el('div', { class: 'top' }, el('h1', { text: titles[ui.tab] }));
+  const main = el('div', { class: 'main' });
+  if (ui.tab === 'chats') listView(top, main);
+  else if (ui.tab === 'profile') profileView(main);
+  else settingsView(main);
+  const tabs = el('div', { class: 'tabs' }, ['chats', 'profile', 'settings'].map(t =>
+    el('button', { class: ui.tab === t ? 'on' : '', text: titles[t], onclick: () => { ui.tab = t; ui.select = false; ui.sel.clear(); render(); } })));
+  a.append(top, main, tabs);
+}
+
+function listView(top, main) {
+  if (ui.select) {
+    top.append(el('button', { class: 'btn sm', text: '완료', onclick: () => { ui.select = false; ui.sel.clear(); render(); } }));
+  } else {
+    top.append(el('button', { class: 'btn sm', text: '선택', onclick: () => { ui.select = true; render(); } }),
+      el('button', { class: 'btn sm pri', text: '+ 새 대화', onclick: newChat }));
+  }
+  const chips = el('div', { class: 'chips' });
+  const chip = (id, label) => chips.append(el('button', { class: 'chip' + (ui.folder === id ? ' on' : ''), text: label, onclick: () => { ui.folder = id; render(); } }));
+  chip('all', '전체'); chip('none', '미분류');
+  S.folders.forEach(f => chip(f.id, f.name));
+  chips.append(el('button', { class: 'chip', text: '+ 폴더', onclick: addFolder }));
+  main.append(chips);
+
+  const f = S.folders.find(x => x.id === ui.folder);
+  if (f && !ui.select) main.append(el('div', { class: 'row', style: 'margin-bottom:8px' },
+    el('button', { class: 'btn sm', text: '이름 변경', onclick: () => renameFolder(f) }),
+    el('button', { class: 'btn sm danger', text: '폴더 삭제', onclick: () => deleteFolder(f) }),
+    el('span', { class: 'muted', text: '폴더를 지워도 대화는 남아요' })));
+
+  const list = S.chats.filter(c => ui.folder === 'all' || (ui.folder === 'none' ? !c.folderId : c.folderId === ui.folder))
+    .sort((a, b) => b.updated - a.updated);
+  if (!list.length) main.append(el('div', { class: 'empty', text: S.chats.length ? '이 폴더에는 대화가 없어요.' : '아직 대화가 없어요. 오른쪽 위 “+ 새 대화”로 시작하세요.' }));
+  for (const c of list) {
+    const last = c.msgs[c.msgs.length - 1];
+    const fn = S.folders.find(x => x.id === c.folderId);
+    main.append(el('div', {
+      class: 'item', onclick: () => {
+        if (ui.select) { ui.sel.has(c.id) ? ui.sel.delete(c.id) : ui.sel.add(c.id); render(); }
+        else { ui.chatId = c.id; render(); }
+      },
+    },
+      ui.select && el('input', { type: 'checkbox', checked: ui.sel.has(c.id) }),
+      el('div', null,
+        el('div', { class: 't', text: c.title }),
+        el('div', { class: 's', text: (last ? last.content.replace(/\s+/g, ' ') : '(비어 있음)') }),
+        el('div', { class: 's' }, fn && el('span', { class: 'tag', text: fn.name }), ' ', new Date(c.updated).toLocaleDateString('ko-KR')))));
+  }
+  if (ui.select) {
+    const bar = el('div', { class: 'card', style: 'position:sticky;bottom:0' },
+      el('div', { class: 'muted', text: ui.sel.size + '개 선택됨' }),
+      el('div', { class: 'row', style: 'margin-top:8px' },
+        el('button', { class: 'btn sm', text: '전체 선택', onclick: () => { list.forEach(c => ui.sel.add(c.id)); render(); } }),
+        el('button', { class: 'btn sm danger', text: '삭제', onclick: async () => {
+          if (!ui.sel.size) return;
+          if (await ask(ui.sel.size + '개 대화를 삭제할까요?\n(이 앱에서만 지워져요. Gemini 등 서비스 쪽 기록은 원래 없어요.)')) {
+            S.chats = S.chats.filter(c => !ui.sel.has(c.id)); ui.sel.clear(); save(); render();
+          }
+        } })),
+      el('div', { class: 'row', style: 'margin-top:8px' },
+        (() => {
+          const s = el('select', null, el('option', { value: '', text: '미분류로 이동' }), S.folders.map(f => el('option', { value: f.id, text: f.name + '(으)로 이동' })));
+          const b = el('button', { class: 'btn sm', text: '이동', onclick: () => { S.chats.forEach(c => { if (ui.sel.has(c.id)) c.folderId = s.value; }); ui.sel.clear(); save(); render(); toast('옮겼어요'); } });
+          return [s, b];
+        })()));
+    main.append(bar);
+  }
+}
+async function textDialog(title, initial) {
+  return new Promise(res => {
+    const i = el('input', { type: 'text', value: initial || '' });
+    const o = el('div', { class: 'ov' }, el('div', { class: 'dlg' }, el('p', { text: title }), i, el('div', { class: 'row', style: 'margin-top:14px' },
+      el('button', { class: 'btn', text: '취소', onclick: () => { o.remove(); res(null); } }),
+      el('button', { class: 'btn pri', text: '확인', onclick: () => { o.remove(); res(i.value.trim()); } }))));
+    document.body.append(o); i.focus();
+  });
+}
+async function addFolder() { const n = await textDialog('새 폴더 이름'); if (n) { const f = { id: uid(), name: n }; S.folders.push(f); ui.folder = f.id; save(); render(); } }
+async function renameFolder(f) { const n = await textDialog('폴더 이름', f.name); if (n) { f.name = n; save(); render(); } }
+async function deleteFolder(f) {
+  if (await ask('“' + f.name + '” 폴더를 삭제할까요? 안의 대화는 미분류로 옮겨져요.')) {
+    S.chats.forEach(c => { if (c.folderId === f.id) c.folderId = ''; });
+    S.folders = S.folders.filter(x => x.id !== f.id); ui.folder = 'all'; save(); render();
+  }
+}
+
+function chatView() {
+  const c = cur();
+  const box = el('div', { class: 'msgs' });
+  const hint = el('div', { class: 'hint' });
+  const counter = el('span', { class: 'muted' });
+  const ta = el('textarea', { rows: 1, placeholder: '메시지를 입력하세요', oninput: () => { hint.textContent = lightHint(ta.value, c.model); } });
+  const sendBtn = el('button', { class: 'btn pri', text: '보내기' });
+
+  function drawCounter() { counter.textContent = '오늘 ' + (usageToday()[c.model] || 0) + '회'; }
+  function draw() {
+    box.replaceChildren();
+    if (!c.msgs.length && !c.err) box.append(el('div', { class: 'empty', text: '무엇이든 물어보세요.\n공통 지침·호칭·기억이 매번 함께 전달돼요.', style: 'white-space:pre-wrap' }));
+    for (const m of c.msgs) box.append(el('div', { class: 'b ' + (m.role === 'user' ? 'u' : 'a') }, m.content, m.role === 'assistant' && m.model && el('small', { text: modelLabel(m.model) })));
+    if (ui.busy && ui.busyChat === c.id) box.append(el('div', { class: 'b a' }, el('span', { class: 'spin', text: '생각 중…' })));
+    if (c.err) box.append(el('div', { class: 'b err' }, c.err, el('div', { style: 'margin-top:8px' }, el('button', { class: 'btn sm', text: '다시 시도', onclick: () => send(null, true) }))));
+    box.scrollTop = box.scrollHeight;
+    sendBtn.disabled = ui.busy; drawCounter();
+  }
+  async function send(text, retry) {
+    if (ui.busy) return;
+    if (!retry) { if (!text.trim()) return; c.msgs.push({ role: 'user', content: text.trim(), t: Date.now() }); ta.value = ''; hint.textContent = ''; }
+    c.err = null; ui.busy = true; ui.busyChat = c.id; c.updated = Date.now(); save(); draw();
+    try {
+      const out = await callAI(c.model, trimHistory(c.msgs), buildSystem());
+      c.msgs.push({ role: 'assistant', content: out || '(빈 응답)', model: c.model, t: Date.now() });
+      bump(c.model);
+      if (!c.titled) { c.titled = true; autoTitle(c); }
+    } catch (e) { c.err = e.message; }
+    ui.busy = false; c.updated = Date.now(); save();
+    if (ui.chatId === c.id) draw();
+  }
+  sendBtn.onclick = () => send(ta.value);
+
+  const head = el('div', { class: 'top' },
+    el('button', { class: 'btn sm', text: '‹ 목록', onclick: () => { ui.chatId = null; render(); } }),
+    el('input', { id: 'ttl', class: 'ttl', type: 'text', value: c.title, onchange: e => { c.title = e.target.value.trim() || '새 대화'; save(); } }),
+    el('button', { class: 'btn sm', text: '기억 뽑기', onclick: () => extractMemory(c) }),
+    el('button', { class: 'btn sm danger', text: '삭제', onclick: async () => { if (await ask('이 대화를 삭제할까요?')) { S.chats = S.chats.filter(x => x.id !== c.id); save(); ui.chatId = null; render(); } } }));
+  const sub = el('div', { class: 'sub' },
+    modelSelect(c.model, v => { c.model = v; S.currentModel = v; save(); drawCounter(); hint.textContent = lightHint(ta.value, v); }),
+    (() => { const s = el('select', { style: 'max-width:42%', onchange: e => { c.folderId = e.target.value; save(); } }, el('option', { value: '', text: '미분류' }), S.folders.map(f => el('option', { value: f.id, text: f.name, selected: f.id === c.folderId }))); return s; })());
+  const comp = el('div', { class: 'composer' }, hint, el('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:6px' }, counter), el('div', { class: 'row' }, el('div', { style: 'flex:1;min-width:0' }, ta), sendBtn));
+  const wrap = el('div', { class: 'chat' }, head, sub, box, comp);
+  setTimeout(draw, 0);
+  return wrap;
+}
+
+function profileView(main) {
+  main.append(el('div', { class: 'card' },
+    el('h3', { text: '호칭' }),
+    el('input', { type: 'text', placeholder: '예: 용준', value: S.name, onchange: e => { S.name = e.target.value; save(); } }),
+    el('label', { class: 'f', text: '공통 지침 (모든 AI에게 매번 전달)' }),
+    el('textarea', { rows: 6, placeholder: '예: 한국어로, 결론부터 짧게 답해줘.', value: S.instructions, onchange: e => { S.instructions = e.target.value; save(); } })));
+
+  const used = S.memory.reduce((n, m) => n + m.text.length, 0);
+  const card = el('div', { class: 'card' }, el('h3', { text: '기억' }),
+    el('div', { class: 'muted', text: '글자 수 ' + used + ' / 한도 ' + S.memLimit + (used > S.memLimit ? ' — 한도를 넘은 뒷부분은 전달되지 않아요' : '') }));
+  if (!S.memory.length) card.append(el('div', { class: 'muted', style: 'padding:8px 0', text: '아직 없어요.' }));
+  S.memory.forEach(m => card.append(el('div', { class: 'mem' }, el('span', { text: m.text }),
+    el('button', { class: 'btn sm', text: '삭제', onclick: () => { S.memory = S.memory.filter(x => x.id !== m.id); save(); render(); } }))));
+  const inp = el('input', { type: 'text', placeholder: '직접 추가 (예: 렌탈 회사 개발자)' });
+  card.append(el('div', { class: 'row', style: 'margin-top:10px' }, el('div', { style: 'flex:1;min-width:0' }, inp),
+    el('button', { class: 'btn sm pri', text: '추가', onclick: () => { const t = inp.value.trim(); if (t) { S.memory.push({ id: uid(), text: t }); save(); render(); } } })));
+  main.append(card);
+
+  if (S.candidates.length) {
+    const cc = el('div', { class: 'card' }, el('h3', { text: '기억 후보 (승인하면 저장)' }));
+    S.candidates.forEach(c => cc.append(el('div', { class: 'mem' }, el('span', { text: c.text }),
+      el('button', { class: 'btn sm pri', text: '저장', onclick: () => { S.memory.push({ id: uid(), text: c.text }); S.candidates = S.candidates.filter(x => x.id !== c.id); save(); render(); } }),
+      el('button', { class: 'btn sm', text: '버림', onclick: () => { S.candidates = S.candidates.filter(x => x.id !== c.id); save(); render(); } }))));
+    main.append(cc);
+  }
+  main.append(el('p', { class: 'muted', text: '대화 화면의 “기억 뽑기”를 누르면 그 대화에서 후보를 찾아와요. 후보는 승인 전에는 전달되지 않아요.' }));
+}
+
+function settingsView(main) {
+  S.providers.forEach(p => main.append(providerCard(p)));
+  const sel = el('select', null, Object.entries(PRESETS).map(([k, v]) => el('option', { value: k, text: v.name })));
+  main.append(el('div', { class: 'card' }, el('h3', { text: '제공자 추가' }),
+    el('div', { class: 'row' }, el('div', { style: 'flex:1;min-width:0' }, sel),
+      el('button', { class: 'btn pri', text: '추가', onclick: () => {
+        const pr = PRESETS[sel.value];
+        S.providers.push({ id: uid(), name: pr.name, type: pr.type, base: pr.base, key: '', models: [] });
+        save(); render(); toast('추가했어요. 키를 입력하고 모델 목록을 불러오세요.');
+      } }))));
+
+  const cheap = modelSelect(S.cheapModel, v => { S.cheapModel = v; save(); }, true);
+  cheap.prepend(el('option', { value: '', text: '(대화 중인 모델 그대로)', selected: !S.cheapModel }));
+  main.append(el('div', { class: 'card' }, el('h3', { text: '자동 제목·기억 후보용 모델' }), cheap,
+    el('label', { class: 'f', text: '대화 기록을 매번 몇 개까지 보낼까요 (길수록 비용·사용량↑)' }),
+    el('input', { type: 'number', value: S.historyN, min: 2, max: 200, onchange: e => { S.historyN = Math.max(2, +e.target.value || 20); save(); } }),
+    el('label', { class: 'f', text: '기억 전달 글자 수 한도' }),
+    el('input', { type: 'number', value: S.memLimit, min: 200, max: 20000, onchange: e => { S.memLimit = Math.max(200, +e.target.value || 2000); save(); } })));
+
+  const u = usageToday();
+  const uc = el('div', { class: 'card' }, el('h3', { text: '오늘 보낸 횟수 (이 앱 기준)' }));
+  const ks = Object.keys(u);
+  if (!ks.length) uc.append(el('div', { class: 'muted', text: '아직 없어요.' }));
+  ks.forEach(k => uc.append(el('div', { class: 'row', style: 'justify-content:space-between' }, el('span', { text: modelLabel(k) }), el('b', { text: u[k] + '회' }))));
+  uc.append(el('div', { class: 'muted', style: 'margin-top:6px', text: '서비스 쪽 실제 남은 무료 한도는 이 앱이 알 수 없어요. 제공자 콘솔에서 확인하세요.' }));
+  main.append(uc);
+
+  const fileIn = el('input', { type: 'file', accept: 'application/json,.json', hidden: true, onchange: importData });
+  main.append(el('div', { class: 'card' }, el('h3', { text: '백업' }),
+    el('div', { class: 'muted', text: '데이터는 이 브라우저에만 저장돼요. 사이트 데이터를 지우면 사라지니 가끔 백업하세요.' }),
+    el('div', { class: 'row', style: 'margin-top:10px' },
+      el('button', { class: 'btn', text: '내보내기 (키 제외)', onclick: () => exportData(false) }),
+      el('button', { class: 'btn', text: '내보내기 (키 포함)', onclick: () => exportData(true) }),
+      el('button', { class: 'btn', text: '불러오기', onclick: () => fileIn.click() }), fileIn)));
+}
+
+function providerCard(p) {
+  const c = el('div', { class: 'card' });
+  c.append(el('div', { class: 'row', style: 'justify-content:space-between' },
+    el('input', { type: 'text', value: p.name, style: 'font-weight:700;flex:1', onchange: e => { p.name = e.target.value || p.name; save(); } }),
+    el('span', { class: 'tag', text: p.type === 'gemini' ? 'Gemini 방식' : p.type === 'anthropic' ? 'Claude 방식' : 'OpenAI 호환' })));
+  if (p.type === 'openai') c.append(el('label', { class: 'f', text: '주소 (Base URL)' }), el('input', { type: 'text', value: p.base, placeholder: 'https://.../v1', onchange: e => { p.base = e.target.value.trim(); save(); } }));
+  c.append(el('label', { class: 'f', text: 'API 키 (이 기기 브라우저에만 저장)' }),
+    el('input', { type: 'password', value: p.key, autocomplete: 'off', placeholder: '여기에 붙여넣기', onchange: e => { p.key = e.target.value.trim(); save(); } }));
+  c.append(el('label', { class: 'f', text: '모델 (무료 표시는 직접 바꿀 수 있어요)' }));
+  if (!p.models.length) c.append(el('div', { class: 'muted', text: '비어 있어요. 아래에서 목록을 불러오거나 직접 추가하세요.' }));
+  p.models.forEach(m => c.append(el('div', { class: 'row', style: 'justify-content:space-between;padding:4px 0' },
+    el('span', { style: 'flex:1;min-width:0;overflow-wrap:anywhere', text: m.id }),
+    el('button', { class: 'tag ' + (m.free ? 'free' : 'paid'), style: 'border:0;cursor:pointer', text: m.free ? '무료' : '유료', onclick: () => { m.free = !m.free; save(); render(); } }),
+    el('button', { class: 'btn sm', text: '✕', onclick: () => { p.models = p.models.filter(x => x !== m); save(); render(); } }))));
+  const add = el('input', { type: 'text', placeholder: '모델 ID 직접 추가' });
+  c.append(el('div', { class: 'row', style: 'margin-top:8px' }, el('div', { style: 'flex:1;min-width:0' }, add),
+    el('button', { class: 'btn sm', text: '추가', onclick: () => { const id = add.value.trim(); if (id && !p.models.some(m => m.id === id)) { p.models.push({ id, free: guessFree(p, id) }); save(); render(); } } })));
+  const fb = el('button', { class: 'btn sm', text: '모델 목록 불러오기', onclick: async () => {
+    if (!p.key) { toast('키를 먼저 입력하세요.'); return; }
+    fb.disabled = true; fb.textContent = '불러오는 중…';
+    try {
+      const ids = await fetchModelList(p);
+      let n = 0; for (const id of ids) if (!p.models.some(m => m.id === id)) { p.models.push({ id, free: guessFree(p, id) }); n++; }
+      save(); render(); toast(n + '개 추가됨 (무료 표시는 추정이니 확인하세요)');
+    } catch (e) { toast('실패: ' + (e.message.startsWith('오류') ? e.message : '요청이 닿지 않았어요(CORS 가능성)')); fb.disabled = false; fb.textContent = '모델 목록 불러오기'; }
+  } });
+  c.append(el('div', { class: 'row', style: 'margin-top:10px;justify-content:space-between' }, fb,
+    el('button', { class: 'btn sm danger', text: '제공자 삭제', onclick: async () => {
+      if (await ask('“' + p.name + '” 제공자를 삭제할까요?')) { S.providers = S.providers.filter(x => x !== p); S.chats.forEach(ch => { if (ch.model.startsWith(p.id + '|')) ch.model = allModels()[0]?.key || ''; }); save(); render(); }
+    } })));
+  return c;
+}
+
+/* ===== 백업 ===== */
+function exportData(withKeys) {
+  const d = JSON.parse(JSON.stringify(S));
+  if (!withKeys) d.providers.forEach(p => p.key = '');
+  const blob = new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ai-hub-backup-' + today() + '.json';
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast(withKeys ? '키가 포함된 파일이에요. 다른 사람에게 주지 마세요.' : '백업 파일을 저장했어요.');
+}
+async function importData(ev) {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || d.v !== 1 || !Array.isArray(d.chats) || !Array.isArray(d.providers)) throw new Error('형식이 달라요');
+    if (!(await ask('현재 데이터를 이 백업으로 바꿀까요? 되돌릴 수 없어요.'))) return;
+    d.providers.forEach(p => { if (!p.key) { const old = S.providers.find(x => x.id === p.id); if (old) p.key = old.key; } });
+    S = Object.assign(defaults(), d); save(); ui.chatId = null; render(); toast('불러왔어요.');
+  } catch (e) { toast('불러오기 실패: ' + e.message); }
+  ev.target.value = '';
+}
+
+render();
+</script>
+</body>
+</html>
