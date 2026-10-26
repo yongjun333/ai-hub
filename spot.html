@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>틀린그림 자동 생성</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fffdf9;--fg:#1f2a24;--mute:#6b756e;--line:#e2ddd2;--accent:#2f7d5b;--accent-fg:#fff;--warn:#d9534f;--ring:#ff2d55}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a16;--card:#1c241f;--fg:#eef3ee;--mute:#97a39a;--line:#2c372f;--accent:#4fc08d;--accent-fg:#0d1a12;--warn:#ff7a74;--ring:#ff5c7c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a16;--card:#1c241f;--fg:#eef3ee;--mute:#97a39a;--line:#2c372f;--accent:#4fc08d;--accent-fg:#0d1a12;--warn:#ff7a74;--ring:#ff5c7c;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 48px}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+h1{font-size:21px;margin:0;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:10px 14px;border-radius:11px;font:inherit;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>.btn{flex:1 1 auto}
+.stat{display:flex;gap:8px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat span{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px;text-align:center;font-size:14px}
+.pane{border-radius:10px;overflow:hidden;border:1px solid var(--line);line-height:0;touch-action:manipulation}
+.pane svg{width:100%;height:auto;display:block}
+select{padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;flex:1 1 auto;min-width:0}
+input[type=number]{width:110px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit}
+.note{font-size:12.5px;color:var(--mute);margin:0}
+.done{text-align:center;padding:10px}.done b{font-size:21px}
+.shake{animation:sh .25s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.hint{animation:pl .7s ease-in-out 3}@keyframes pl{50%{opacity:.25}}
+</style>
+</head><body>
+
+
+<div class="wrap">
+  <div><h1>틀린그림 자동 생성</h1>
+  <p class="sub">문제를 코드가 알아서 만들어요. 같은 문제 코드를 입력하면 친구와 같은 문제를 풀 수 있어요.</p></div>
+
+  <div class="card">
+    <div class="row" id="lv">
+      <button class="btn" data-n="3">쉬움 3곳</button>
+      <button class="btn sel" data-n="5">보통 5곳</button>
+      <button class="btn" data-n="7">어려움 7곳</button>
+    </div>
+    <div class="row">
+      <label style="font-size:13px;color:var(--mute)">배경</label>
+      <select id="theme"><option value="-1">자동 (코드마다 달라요)</option><option value="0">정원</option><option value="1">바다</option><option value="2">겨울 마을</option><option value="3">우주</option><option value="4">간식 테이블</option></select>
+    </div>
+    <div class="row">
+      <label style="font-size:13px;color:var(--mute)">문제 코드</label>
+      <input id="code" type="number" inputmode="numeric" min="1" max="99999">
+      <button class="btn" id="go">이 코드로 시작</button>
+      <button class="btn primary" id="next">🎲 새 문제</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="stat"><span id="tm">0.0초</span><span id="fd">0 / 0</span><span id="ms">실수 0</span></div>
+    <p class="note" id="best"></p>
+    <div class="pane" id="pA"></div>
+    <div class="pane" id="pB"></div>
+    <div class="row"><button class="btn" id="hint">💡 힌트 (실수 +1)</button><button class="btn" id="giveup">포기하고 정답 보기</button></div>
+    <div class="row"><button class="btn" id="share">🔗 이 문제 링크 복사 (친구에게 보내기)</button></div>
+    <p class="note" id="shmsg" hidden></p>
+    <div class="done" id="done" hidden></div>
+    <p class="note">위·아래 그림에서 다른 곳을 찾아 탭하세요. 어느 쪽 그림을 탭해도 돼요.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const VW=400,VH=300;
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* 물체 도감: 중심(0,0) 기준, r=대략적 반지름 */
+const O={
+flower:{z:['ground'],r:16,cs:['#ef476f','#ffd166','#c77dff'],alt:['#4cc9f0','#ffffff','#ff9f1c'],d:c=>`<line x1="0" y1="0" x2="0" y2="22" stroke="#3a9b4b" stroke-width="3"/>`+[0,1,2,3,4].map(i=>{const a=i*1.2566;return `<circle cx="${(Math.cos(a)*7).toFixed(1)}" cy="${(Math.sin(a)*7).toFixed(1)}" r="5.5" fill="${c}"/>`}).join('')+`<circle r="4" fill="#ffd23f"/>`},
+tree:{z:['ground'],r:26,cs:['#3fa34d','#4caf6a'],alt:['#e08a2e','#d94f70'],d:c=>`<rect x="-4" y="6" width="8" height="24" fill="#8b5a2b"/><circle cx="0" cy="-6" r="18" fill="${c}"/><circle cx="-11" cy="3" r="11" fill="${c}"/><circle cx="11" cy="3" r="11" fill="${c}"/>`},
+house:{z:['ground', 'snow'],r:26,cs:['#f4a261','#e9c46a','#a8dadc'],alt:['#e76f51','#6a994e','#9b5de5'],d:c=>`<rect x="-18" y="-6" width="36" height="28" fill="${c}"/><polygon points="-23,-6 0,-27 23,-6" fill="#7a4b2a"/><rect x="-4" y="8" width="8" height="14" fill="#5b3a1e"/><rect x="8" y="0" width="7" height="7" fill="#bde0fe"/>`},
+mushroom:{z:['ground'],r:15,cs:['#e63946','#ff7f50'],alt:['#7b2cbf','#2a9d8f'],d:c=>`<rect x="-5" y="1" width="10" height="13" fill="#f4e9d8"/><path d="M-16 3 A16 16 0 0 1 16 3 Z" fill="${c}"/><circle cx="-6" cy="-4" r="2.6" fill="#fff"/><circle cx="5" cy="-6" r="2.2" fill="#fff"/>`},
+apple:{z:['ground', 'table'],r:12,cs:['#e63946'],alt:['#f1c40f','#7cb342'],d:c=>`<circle r="10" fill="${c}"/><ellipse cx="5" cy="-11" rx="5" ry="2.6" fill="#4caf50" transform="rotate(-25 5 -11)"/><line x1="0" y1="-9" x2="0" y2="-13" stroke="#5b3a1e" stroke-width="1.6"/>`},
+car:{z:['ground'],r:24,cs:['#3a86ff','#ff6b6b','#06d6a0'],alt:['#ffbe0b','#8338ec','#fb5607'],d:c=>`<rect x="-20" y="-5" width="40" height="12" rx="3" fill="${c}"/><rect x="-11" y="-13" width="22" height="9" rx="3" fill="${c}"/><circle cx="-12" cy="8" r="5" fill="#333"/><circle cx="12" cy="8" r="5" fill="#333"/>`},
+cloud:{z:['sky', 'wsky'],r:22,cs:['#ffffff','#f1f7ff'],alt:['#ffc2dd','#c9b6ff'],d:c=>`<circle cx="-12" cy="3" r="10" fill="${c}"/><circle cx="0" cy="-4" r="13" fill="${c}"/><circle cx="13" cy="3" r="10" fill="${c}"/><rect x="-12" y="3" width="25" height="10" fill="${c}"/>`},
+sun:{z:['sky'],r:22,cs:['#ffc83d'],alt:['#ff7a3d','#ff5c8a'],d:c=>[...Array(8)].map((_,i)=>{const a=i*.7854;return `<line x1="${(Math.cos(a)*15).toFixed(1)}" y1="${(Math.sin(a)*15).toFixed(1)}" x2="${(Math.cos(a)*21).toFixed(1)}" y2="${(Math.sin(a)*21).toFixed(1)}" stroke="${c}" stroke-width="3"/>`}).join('')+`<circle r="12" fill="${c}"/>`},
+bird:{z:['sky'],r:14,cs:['#4a6fa5','#6c5ce7'],alt:['#e17055','#00b894'],d:c=>`<ellipse rx="10" ry="6" fill="${c}"/><circle cx="9" cy="-4" r="5" fill="${c}"/><polygon points="13,-5 19,-3 13,-1" fill="#ffb703"/><path d="M-3 0 q-6 -9 -12 -5 q6 1 8 7z" fill="${c}" opacity=".85"/>`},
+balloon:{z:['sky', 'wsky'],r:20,cs:['#ef476f','#ffd166','#06d6a0'],alt:['#118ab2','#9b5de5','#ff9f1c'],d:c=>`<ellipse cy="-8" rx="11" ry="14" fill="${c}"/><ellipse cx="-4" cy="-13" rx="2.5" ry="4" fill="#fff" opacity=".45"/><path d="M0 6 q-4 10 0 20" stroke="#666" fill="none" stroke-width="1.4"/>`},
+kite:{z:['sky'],r:20,cs:['#ff6b6b','#4cc9f0'],alt:['#ffd166','#8338ec'],d:c=>`<polygon points="0,-18 12,0 0,18 -12,0" fill="${c}"/><line x1="0" y1="-18" x2="0" y2="18" stroke="#fff" stroke-width="1.2"/><path d="M0 18 q-6 8 0 14 q6 6 0 12" stroke="#666" fill="none" stroke-width="1.4"/>`},
+butterfly:{z:['sky'],r:14,cs:['#f72585','#ff9f1c'],alt:['#4361ee','#2ec4b6'],d:c=>`<ellipse cx="-7" cy="-4" rx="7" ry="9" fill="${c}"/><ellipse cx="7" cy="-4" rx="7" ry="9" fill="${c}"/><ellipse cx="-5" cy="6" rx="5" ry="6" fill="${c}" opacity=".85"/><ellipse cx="5" cy="6" rx="5" ry="6" fill="${c}" opacity=".85"/><rect x="-1.2" y="-9" width="2.4" height="19" rx="1.2" fill="#333"/>`},
+boat:{z:['surface'],r:24,cs:['#ff6b6b','#ffd166','#ffffff'],alt:['#3a86ff','#06d6a0','#9b5de5'],d:c=>`<path d="M-22 4 L22 4 L14 16 L-14 16 Z" fill="#8b5a2b"/><line x1="0" y1="-22" x2="0" y2="4" stroke="#5b3a1e" stroke-width="2"/><polygon points="2,-20 2,2 18,2" fill="${c}"/>`},
+fish:{z:['deep'],r:18,cs:['#ff9f1c','#ff6b6b','#f9c74f'],alt:['#4cc9f0','#9b5de5','#06d6a0'],d:c=>`<ellipse rx="14" ry="8" fill="${c}"/><polygon points="12,0 23,-8 23,8" fill="${c}"/><circle cx="-7" cy="-2" r="2" fill="#222"/>`},
+umbrella:{z:['sand'],r:22,cs:['#ef476f','#ffd166','#4cc9f0'],alt:['#06d6a0','#9b5de5','#ff9f1c'],d:c=>`<path d="M-21 0 A21 21 0 0 1 21 0 Z" fill="${c}"/><path d="M-7 0 A7 21 0 0 1 7 0" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/><path d="M0 0 V22 q0 6 -6 6" stroke="#444" fill="none" stroke-width="2.2"/>`},
+star:{z:['sand', 'space'],r:14,cs:['#ff9f43','#ff6b6b'],alt:['#a29bfe','#55efc4'],d:c=>`<polygon points="${[...Array(10)].map((_,i)=>{const a=-1.5708+i*.6283,r=i%2?5:13;return (Math.cos(a)*r).toFixed(1)+','+(Math.sin(a)*r).toFixed(1)}).join(' ')}" fill="${c}"/>`},
+snowman:{z:['snow'],r:22,cs:['#e63946','#3a86ff'],alt:['#2a9d8f','#ffbe0b'],d:c=>`<circle cy="12" r="12" fill="#fff" stroke="#cfe3f3"/><circle cy="-6" r="8.5" fill="#fff" stroke="#cfe3f3"/><rect x="-9" y="-1" width="18" height="4" rx="2" fill="${c}"/><circle cx="-3" cy="-8" r="1.2" fill="#222"/><circle cx="3" cy="-8" r="1.2" fill="#222"/><polygon points="0,-5 8,-3.5 0,-2.5" fill="#ff8c00"/>`},
+pine:{z:['snow'],r:24,cs:['#2d8f5b','#3d9970'],alt:['#4361ee','#c77dff'],d:c=>`<rect x="-3" y="14" width="6" height="12" fill="#6b4423"/><polygon points="0,-24 -14,-4 14,-4" fill="${c}"/><polygon points="0,-14 -17,8 17,8" fill="${c}"/><polygon points="0,-6 -20,16 20,16" fill="${c}"/><path d="M-13 -4 L0 -8 L13 -4 L10 -2 L0 -5 L-10 -2Z" fill="#fff" opacity=".8"/>`},
+gift:{z:['snow','table'],r:14,cs:['#e63946','#4361ee','#06d6a0'],alt:['#ffbe0b','#9b5de5','#ff6b6b'],d:c=>`<rect x="-11" y="-8" width="22" height="18" fill="${c}"/><rect x="-2" y="-8" width="4" height="18" fill="#ffd23f"/><rect x="-11" y="-3" width="22" height="4" fill="#ffd23f"/><path d="M0 -8 q-8 -8 -9 -2 q3 3 9 2 q6 1 9 -2 q-1 -6 -9 2z" fill="#ffd23f"/>`},
+snowflake:{z:['wsky'],r:14,cs:['#8ecae6','#bde0fe'],alt:['#ff9ecd','#ffd166'],d:c=>[0,1,2].map(i=>`<line x1="-13" y1="0" x2="13" y2="0" stroke="${c}" stroke-width="2.4" transform="rotate(${i*60})"/>`).join('')+`<circle r="3" fill="${c}"/>`},
+planet:{z:['space'],r:24,cs:['#ff9f1c','#4cc9f0'],alt:['#9b5de5','#06d6a0'],d:c=>`<circle r="13" fill="${c}"/><ellipse rx="22" ry="5.5" fill="none" stroke="#ffe29a" stroke-width="3" transform="rotate(-20)"/><path d="M-9 -6 q9 -4 18 0" stroke="#fff" opacity=".35" fill="none" stroke-width="2"/>`},
+rocket:{z:['space'],r:22,cs:['#ef476f','#ffd166'],alt:['#4cc9f0','#06d6a0'],d:c=>`<ellipse rx="7" ry="16" fill="#f1f5f9"/><path d="M-7 -6 Q0 -26 7 -6Z" fill="${c}"/><polygon points="-7,6 -14,16 -7,13" fill="${c}"/><polygon points="7,6 14,16 7,13" fill="${c}"/><circle cy="-2" r="3.6" fill="#7dd3fc"/><path d="M-4 16 q4 9 8 0z" fill="#ff9f1c"/>`},
+alien:{z:['space'],r:18,cs:['#7ae582','#b8f27c'],alt:['#ff8fab','#ffd166'],d:c=>`<line x1="-5" y1="-9" x2="-8" y2="-17" stroke="${c}" stroke-width="2"/><line x1="5" y1="-9" x2="8" y2="-17" stroke="${c}" stroke-width="2"/><circle cx="-8" cy="-17" r="2.4" fill="${c}"/><circle cx="8" cy="-17" r="2.4" fill="${c}"/><ellipse rx="13" ry="11" fill="${c}"/><ellipse cx="-5" cy="-1" rx="3" ry="4.5" fill="#111"/><ellipse cx="5" cy="-1" rx="3" ry="4.5" fill="#111"/><path d="M-4 6 q4 3 8 0" stroke="#111" fill="none" stroke-width="1.4"/>`},
+moon:{z:['space'],r:16,cs:['#fff3b0','#ffe8a3'],alt:['#b5ead7','#ffb7b2'],d:c=>`<path d="M4 -13 A14 14 0 1 0 4 13 A13.2 13.2 0 0 1 4 -13Z" fill="${c}"/>`},
+satellite:{z:['space'],r:22,cs:['#cfd8dc','#ffd166'],alt:['#ef476f','#06d6a0'],d:c=>`<rect x="-6" y="-6" width="12" height="12" rx="2" fill="${c}"/><rect x="-22" y="-4" width="14" height="8" fill="#3a86ff"/><rect x="8" y="-4" width="14" height="8" fill="#3a86ff"/><line x1="0" y1="-6" x2="0" y2="-13" stroke="${c}" stroke-width="1.6"/><circle cy="-14" r="2" fill="${c}"/>`},
+cupcake:{z:['table'],r:16,cs:['#ff8fab','#a78bfa','#fff1a8'],alt:['#4cc9f0','#ffb703','#7ae582'],d:c=>`<path d="M-11 0 L11 0 L8 14 L-8 14Z" fill="#d4a373"/><path d="M-12 0 q0 -12 12 -13 q12 1 12 13Z" fill="${c}"/><circle cy="-15" r="3.2" fill="#e63946"/>`},
+donut:{z:['table'],r:15,cs:['#ff8fab','#a78bfa','#7ae582'],alt:['#ffd166','#4cc9f0','#ff6b6b'],d:c=>`<circle r="9.5" fill="none" stroke="#e0a96d" stroke-width="10"/><circle r="9.5" fill="none" stroke="${c}" stroke-width="6.5"/>`},
+icecream:{z:['table'],r:18,cs:['#ff8fab','#ffe29a','#a0e7e5'],alt:['#6a994e','#9b5de5','#ff9f1c'],d:c=>`<polygon points="-8,2 8,2 0,20" fill="#e0a96d"/><circle cy="-2" r="10" fill="${c}"/><circle cx="-5" cy="-6" r="2" fill="#fff" opacity=".5"/>`},
+pizza:{z:['table'],r:17,cs:['#d62828','#c1121f'],alt:['#2a9d8f','#7b2cbf'],d:c=>`<polygon points="0,16 -15,-10 15,-10" fill="#ffd166"/><path d="M-16 -10 Q0 -17 16 -10 L15 -6 Q0 -12 -15 -6Z" fill="#e0a96d"/><circle cx="-4" cy="-2" r="3" fill="${c}"/><circle cx="5" cy="-4" r="3" fill="${c}"/><circle cx="0" cy="6" r="2.6" fill="${c}"/>`},
+cookie:{z:['table'],r:13,cs:['#d4a373','#c68b59'],alt:['#f4a6c0','#a2d2ff'],d:c=>`<circle r="12" fill="${c}"/><circle cx="-4" cy="-3" r="1.8" fill="#5b3a1e"/><circle cx="4" cy="-5" r="1.8" fill="#5b3a1e"/><circle cx="3" cy="4" r="1.8" fill="#5b3a1e"/><circle cx="-5" cy="5" r="1.8" fill="#5b3a1e"/>`},
+strawberry:{z:['table'],r:14,cs:['#e63946','#ef476f'],alt:['#8338ec','#ffbe0b'],d:c=>`<path d="M-11 -6 Q0 -12 11 -6 Q8 10 0 14 Q-8 10 -11 -6Z" fill="${c}"/><path d="M-6 -8 L0 -14 L6 -8 L2 -9 L0 -12 L-2 -9Z" fill="#4caf50"/><circle cx="-3" cy="0" r=".9" fill="#ffe29a"/><circle cx="3" cy="2" r=".9" fill="#ffe29a"/><circle cx="0" cy="7" r=".9" fill="#ffe29a"/>`},
+coffee:{z:['table'],r:15,cs:['#4a6fa5','#ef476f','#f4f1de'],alt:['#ffbe0b','#06d6a0','#9b5de5'],d:c=>`<rect x="-10" y="-4" width="18" height="16" rx="3" fill="${c}"/><path d="M8 0 q8 0 8 6 q0 6 -8 6" fill="none" stroke="${c}" stroke-width="3"/><path d="M-4 -6 q-3 -4 0 -8 M2 -6 q-3 -4 0 -8" stroke="#aaa" fill="none" stroke-width="1.5"/>`}
+};
+const THEMES=[
+ {name:'정원',bg:`<rect width="400" height="300" fill="#bfe6ff"/><rect y="40" width="400" height="30" fill="#d3eeff"/><ellipse cx="90" cy="165" rx="190" ry="40" fill="#7fc97f"/><ellipse cx="330" cy="170" rx="170" ry="36" fill="#6dbb6d"/><rect y="170" width="400" height="130" fill="#8ed081"/><rect y="250" width="400" height="50" fill="#7cc271"/>`,zones:{sky:[28,118],ground:[175,282]}},
+ {name:'바다',bg:`<rect width="400" height="300" fill="#c9ecff"/><rect y="110" width="400" height="150" fill="#4cb4e7"/><rect y="150" width="400" height="110" fill="#3a9fd8"/><rect y="195" width="400" height="65" fill="#2e8ac4"/><rect y="260" width="400" height="40" fill="#f2dca6"/>`,zones:{sky:[28,90],surface:[122,142],deep:[170,245],sand:[268,288]}},
+ {name:'겨울 마을',bg:`<rect width="400" height="300" fill="#cfe0ee"/><rect y="40" width="400" height="40" fill="#dbe9f5"/><ellipse cx="70" cy="165" rx="200" ry="36" fill="#f3f8fc"/><ellipse cx="340" cy="170" rx="170" ry="32" fill="#eaf2f9"/><rect y="170" width="400" height="130" fill="#f7fbff"/><rect y="250" width="400" height="50" fill="#eaf3fb"/>`,zones:{wsky:[28,110],snow:[178,282]}},
+ {name:'우주',bg:`<rect width="400" height="300" fill="#0b1026"/><rect y="150" width="400" height="150" fill="#121a3a"/>`+[[30,40],[90,20],[150,70],[210,30],[270,60],[330,25],[370,80],[60,120],[120,160],[240,130],[310,170],[380,140],[20,210],[100,250],[180,220],[260,260],[350,240],[40,280],[300,290],[200,280]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.3" fill="#fff" opacity=".8"/>`).join(''),zones:{space:[28,278]}},
+ {name:'간식 테이블',bg:`<rect width="400" height="300" fill="#fff1d6"/>`+[...Array(8)].map((_,i)=>`<rect x="${i*50}" width="25" height="300" fill="#ffe3b8"/>`).join(''),zones:{table:[28,278]}}
+];
+
+function make(seed,nDiff,ti){
+  const R=rng(seed),theme=THEMES[ti>=0?ti:seed%THEMES.length];
+  const keys=Object.keys(O).filter(k=>O[k].z.some(zn=>theme.zones[zn]));
+  const objs=[],total=18+Math.floor(R()*5);
+  let tries=0;
+  while(objs.length<total+nDiff&&tries++<1500){
+    const k=keys[Math.floor(R()*keys.length)],o=O[k],z=theme.zones[o.z.find(zn=>theme.zones[zn])];
+    const sc=.9+R()*.35,rad=o.r*sc;
+    const x=rad+6+R()*(VW-2*rad-12),y=z[0]+R()*(z[1]-z[0]);
+    if(objs.some(p=>Math.hypot(p.x-x,p.y-y)<(p.rad+rad)*.95+4))continue;
+    const ci=Math.floor(R()*o.cs.length);
+    objs.push({k,x,y,sc,rad,c:o.cs[ci],alt:o.alt[Math.floor(R()*o.alt.length)],a:true,b:true,op:null});
+  }
+  const idx=objs.map((_,i)=>i).sort(()=>R()-.5).slice(0,Math.min(nDiff,objs.length));
+  const ops=['recolor','scale','remove','add'],diffs=[];
+  idx.forEach((i,n)=>{
+    const o=objs[i];let op=ops[(n+Math.floor(R()*4))%4];
+    if(n<2)op=['recolor','remove'][n];  // 쉬운 유형 포함
+    o.op=op;
+    if(op==='remove')o.b=false;else if(op==='add')o.a=false;else if(op==='scale')o.scB=R()<.5?1.45:.6;
+    diffs.push({x:o.x,y:o.y,r:Math.max(o.rad*(op==='scale'?1.2:1),16)+6});
+  });
+  return {theme,objs,diffs};
+}
+function render(L,v){
+  const items=[...L.objs].sort((p,q)=>p.y-q.y).map(o=>{
+    if(v==='A'&&!o.a)return'';if(v==='B'&&!o.b)return'';
+    let c=o.c,s=o.sc;
+    if(v==='B'&&o.op==='recolor')c=o.alt;
+    if(v==='B'&&o.op==='scale')s*=o.scB;
+    return `<g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) scale(${s.toFixed(2)})">${O[o.k].d(c)}</g>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg">${L.theme.bg}${items}<g class="marks"></g></svg>`;
+}
+
+let L=null,found,misses,t0,timer,ended,nDiff=5,ti=-1;
+function start(seed){
+  seed=Math.max(1,Math.min(99999,seed|0));$('code').value=seed;
+  L=make(seed,nDiff,ti);showBest();found=new Set();misses=0;ended=false;t0=Date.now();
+  $('pA').innerHTML=render(L,'A');$('pB').innerHTML=render(L,'B');$('done').hidden=true;upd();
+  clearInterval(timer);timer=setInterval(()=>{if(!ended)$('tm').textContent=((Date.now()-t0)/1000).toFixed(1)+'초'},200);
+}
+function bestKey(){return 'spot.best.'+nDiff}
+function showBest(){let b=null;try{b=localStorage.getItem(bestKey())}catch(e){}$('best').textContent='배경: '+L.theme.name+(b?' · 내 최고 기록('+nDiff+'곳) '+b+'초':'')}
+function upd(){$('fd').textContent=found.size+' / '+L.diffs.length;$('ms').textContent='실수 '+misses}
+function mark(d,cls,color){
+  ['pA','pB'].forEach(id=>{
+    const g=$(id).querySelector('.marks');
+    g.insertAdjacentHTML('beforeend',`<circle class="${cls||''}" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${(d.r+3).toFixed(1)}" fill="none" stroke="${color||'var(--ring)'}" stroke-width="3.5"/>`);
+  });
+}
+function tap(e,id){
+  if(ended)return;
+  const svg=$(id).querySelector('svg'),b=svg.getBoundingClientRect();
+  const x=(e.clientX-b.left)/b.width*VW,y=(e.clientY-b.top)/b.height*VH;
+  let hit=-1;L.diffs.forEach((d,i)=>{if(!found.has(i)&&Math.hypot(x-d.x,y-d.y)<=d.r+8)hit=i});
+  if(hit>=0){found.add(hit);mark(L.diffs[hit]);upd();if(found.size===L.diffs.length)finish(true)}
+  else{misses++;upd();const p=$(id);p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}
+}
+$('pA').addEventListener('click',e=>tap(e,'pA'));$('pB').addEventListener('click',e=>tap(e,'pB'));
+function finish(ok){
+  ended=true;clearInterval(timer);const sec=((Date.now()-t0)/1000).toFixed(1);$('tm').textContent=sec+'초';let nb='';if(ok){try{const o=parseFloat(localStorage.getItem(bestKey()));if(!(o<=+sec)){localStorage.setItem(bestKey(),sec);if(o)nb=' 🏆 신기록!'}}catch(e){}}
+  const d=$('done');d.hidden=false;
+  d.innerHTML=ok?`<b>🎉 전부 찾았어요!</b><p>${sec}초 · 실수 ${misses}번 · 문제 #${$('code').value}${nb}</p>`:`<b>정답을 표시했어요</b><p>다음 문제에 도전해 보세요</p>`;
+  const b=document.createElement('button');b.className='btn primary';b.textContent='다음 문제';b.onclick=()=>start(1+Math.floor(Math.random()*99999));d.appendChild(b);
+}
+$('hint').onclick=()=>{
+  if(ended)return;const left=L.diffs.map((d,i)=>i).filter(i=>!found.has(i));if(!left.length)return;
+  mark(L.diffs[left[Math.floor(Math.random()*left.length)]],'hint','#ffcc00');misses++;upd();
+  setTimeout(()=>document.querySelectorAll('.marks .hint').forEach(n=>n.remove()),2200);
+};
+$('giveup').onclick=()=>{if(ended)return;L.diffs.forEach((d,i)=>{if(!found.has(i)){found.add(i);mark(d,'','#ffcc00')}});upd();finish(false)};
+$('next').onclick=()=>start(1+Math.floor(Math.random()*99999));
+$('theme').onchange=()=>{ti=+$('theme').value;start(parseInt($('code').value,10)||1)};
+$('share').onclick=async()=>{
+  const u=location.origin&&location.origin!=='null'?location.origin+location.pathname:'';
+  const link=(u||'(배포 주소)')+'?c='+$('code').value+'&n='+nDiff+'&t='+ti;
+  const m=$('shmsg');m.hidden=false;
+  try{await navigator.clipboard.writeText(link);m.textContent='복사했어요! 친구에게 보내세요: '+link}
+  catch(e){m.textContent='아래 링크를 길게 눌러 복사하세요: '+link}
+};
+$('go').onclick=()=>start(parseInt($('code').value,10)||1);
+$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nDiff=+b.dataset.n;[...$('lv').children].forEach(x=>x.classList.toggle('sel',x===b));start(parseInt($('code').value,10)||1)});
+(function(){
+  let q={};try{new URLSearchParams(location.search).forEach((v,k)=>q[k]=v)}catch(e){}
+  if(q.n&&[3,5,7].includes(+q.n)){nDiff=+q.n;[...$('lv').children].forEach(x=>x.classList.toggle('sel',+x.dataset.n===nDiff))}
+  if(q.t!==undefined&&+q.t>=-1&&+q.t<5){ti=+q.t;$('theme').value=String(ti)}
+  start(q.c?parseInt(q.c,10)||1:1+Math.floor(Math.random()*99999));
+})();
+})();
+</script>
+
+</body></html>
