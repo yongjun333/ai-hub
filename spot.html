@@ -28,6 +28,19 @@ input[type=number]{width:110px;padding:9px;border:1px solid var(--line);border-r
 .done .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px;width:100%;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.35);animation:pop .22s ease-out}
 .done b{font-size:22px}.done p{margin:0}
 @keyframes pop{from{transform:scale(.9);opacity:0}}
+input[type=text]{flex:1 1 120px;min-width:0;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit}
+.tabs .btn{flex:1}
+.drow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;background:var(--bg);border-radius:10px}
+.drow b{font-size:15px}
+.drow .btn{min-width:84px}
+.sum{font-weight:700;font-size:16px;margin:0}
+.brow{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;font-variant-numeric:tabular-nums}
+.brow.me{background:var(--bg);outline:1.5px solid var(--accent)}
+.brow .rk{width:28px;font-weight:800;color:var(--mute)}
+.brow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .sc{font-weight:700}
+.brow .dt{font-size:11.5px;color:var(--mute)}
+.banner{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mute)}
 .shake{animation:sh .25s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .hint{animation:pl .7s ease-in-out 3}@keyframes pl{50%{opacity:.25}}
 </style>
@@ -36,9 +49,31 @@ input[type=number]{width:110px;padding:9px;border:1px solid var(--line);border-r
 
 <div class="wrap">
   <div><h1>틀린그림 자동 생성</h1>
-  <p class="sub">문제를 코드가 알아서 만들어요. 같은 문제 코드를 입력하면 친구와 같은 문제를 풀 수 있어요.</p></div>
+  <p class="sub">문제를 코드가 알아서 만들어요. 매일 모두가 같은 문제를 풀고 등수를 겨뤄요.</p></div>
 
-  <div class="card">
+  <div class="row tabs" id="tabs">
+    <button class="btn sel" data-m="daily">🏆 오늘의 문제</button>
+    <button class="btn" data-m="free">🎲 자유 플레이</button>
+  </div>
+
+  <div class="card" id="dailyCard">
+    <b id="dtitle">오늘의 문제</b>
+    <div class="row">
+      <label style="font-size:13px;color:var(--mute)">닉네임</label>
+      <input id="dnick" type="text" maxlength="10" placeholder="최대 10자" autocomplete="off">
+      <button class="btn" id="nsave">저장</button>
+    </div>
+    <p class="note" id="dmsg">쉬움·보통·어려움 3문제를 모두 풀면 합계 시간으로 등수가 매겨져요. 실수(힌트 포함) 1번마다 +3초예요.</p>
+    <div id="dlist" style="display:flex;flex-direction:column;gap:8px"></div>
+    <p class="sum" id="dsum" hidden></p>
+    <div class="row"><button class="btn" id="dshare" hidden>📋 결과 복사해서 친구에게 자랑하기</button></div>
+    <p class="note" id="dshmsg" hidden></p>
+    <b style="margin-top:4px">오늘의 등수</b>
+    <div id="board" style="display:flex;flex-direction:column;gap:4px"></div>
+    <p class="note">첫 시도 기록만 등수에 올라가요. 포기하면 오늘 등수에서 빠져요. 다시 풀기는 연습으로만 쓸 수 있어요. 문제는 매일 오전 0시(한국 시간)에 바뀌어요.</p>
+  </div>
+
+  <div class="card" id="freeCtl" hidden>
     <div class="row" id="lv">
       <button class="btn" data-n="3">쉬움 3곳</button>
       <button class="btn sel" data-n="5">보통 5곳</button>
@@ -56,7 +91,9 @@ input[type=number]{width:110px;padding:9px;border:1px solid var(--line);border-r
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="gameCard" hidden>
+    <div class="row"><button class="btn" id="dback" hidden>← 오늘의 문제로</button></div>
+    <div class="banner" id="gbanner" hidden></div>
     <div class="stat"><span id="tm">0.0초</span><span id="fd">0 / 0</span><span id="ms">실수 0</span></div>
     <p class="note" id="best"></p>
     <div class="pane" id="pA"></div>
@@ -153,11 +190,31 @@ function render(L,v){
   return `<svg viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg">${L.theme.bg}${items}<g class="marks"></g></svg>`;
 }
 
+/* ===== 서버 주소: 서버를 만든 뒤 여기에 넣으세요. 비워 두면 내 기록만 저장돼요 ===== */
+const API='';
+const PEN=3;
 let L=null,found,misses,t0,timer,ended,nDiff=5,ti=-1;
+let mode='daily',dActive=null,armed=false;
+const NAMES={3:'쉬움 3곳',5:'보통 5곳',7:'어려움 7곳'};
+const fmt=x=>(+x).toFixed(1);
+function kst(){return new Date(Date.now()+9*3600*1000).toISOString().slice(0,10)}
+function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)%99999+1}
+const dKey=()=>'spot.daily.'+kst();
+function dLoad(){try{return JSON.parse(localStorage.getItem(dKey())||'{}')}catch(e){return {}}}
+function dSave(o){try{localStorage.setItem(dKey(),JSON.stringify(o))}catch(e){}}
+function nick(){try{return localStorage.getItem('spot.nick')||''}catch(e){return ''}}
+let _dev=null;
+function devId(){
+  try{let d=localStorage.getItem('spot.dev');if(!d){d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('d'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('spot.dev',d)}return d}
+  catch(e){if(!_dev)_dev='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);return _dev}
+}
+
+/* ----- 게임 공통 ----- */
 function start(seed){
   seed=Math.max(1,Math.min(99999,seed|0));$('code').value=seed;
-  L=make(seed,nDiff,ti);showBest();found=new Set();misses=0;ended=false;t0=Date.now();
+  L=make(seed,nDiff,ti);showBest();found=new Set();misses=0;ended=false;t0=Date.now();armed=false;
   $('pA').innerHTML=render(L,'A');$('pB').innerHTML=render(L,'B');$('done').hidden=true;upd();
+  $('giveup').textContent='포기하고 정답 보기';
   clearInterval(timer);timer=setInterval(()=>{if(!ended)$('tm').textContent=((Date.now()-t0)/1000).toFixed(1)+'초'},200);
 }
 function bestKey(){return 'spot.best.'+nDiff}
@@ -169,27 +226,53 @@ function mark(d,cls,color){
     g.insertAdjacentHTML('beforeend',`<circle class="${cls||''}" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${(d.r+3).toFixed(1)}" fill="none" stroke="${color||'var(--ring)'}" stroke-width="3.5"/>`);
   });
 }
+function persist(){
+  if(!(dActive&&dActive.rank))return;
+  const rec=dLoad();rec[dActive.n]={st:'playing',t0,found:[...found],miss:misses};dSave(rec);
+}
 function tap(e,id){
   if(ended)return;
   const svg=$(id).querySelector('svg'),b=svg.getBoundingClientRect();
   const x=(e.clientX-b.left)/b.width*VW,y=(e.clientY-b.top)/b.height*VH;
   let hit=-1;L.diffs.forEach((d,i)=>{if(!found.has(i)&&Math.hypot(x-d.x,y-d.y)<=d.r+8)hit=i});
-  if(hit>=0){found.add(hit);mark(L.diffs[hit]);upd();if(found.size===L.diffs.length)finish(true)}
-  else{misses++;upd();const p=$(id);p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}
+  if(hit>=0){found.add(hit);mark(L.diffs[hit]);upd();persist();if(found.size===L.diffs.length)finish(true)}
+  else{misses++;upd();persist();const p=$(id);p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}
 }
 $('pA').addEventListener('click',e=>tap(e,'pA'));$('pB').addEventListener('click',e=>tap(e,'pB'));
+
 function finish(ok){
-  ended=true;clearInterval(timer);const sec=((Date.now()-t0)/1000).toFixed(1);$('tm').textContent=sec+'초';let nb='';if(ok){try{const o=parseFloat(localStorage.getItem(bestKey()));if(!(o<=+sec)){localStorage.setItem(bestKey(),sec);if(o)nb=' 🏆 신기록!'}}catch(e){}}
-  const d=$('done');d.hidden=false;
-  d.innerHTML='<div class="box"></div>';const bx=d.firstChild;bx.innerHTML=ok?`<b>🎉 전부 찾았어요!</b><p>${sec}초 · 실수 ${misses}번 · 문제 #${$('code').value}${nb}</p>`:`<b>정답을 표시했어요</b><p>다음 문제에 도전해 보세요</p>`;
-  const b=document.createElement('button');b.className='btn primary';b.textContent='다음 문제';b.onclick=()=>start(1+Math.floor(Math.random()*99999));bx.appendChild(b);const c=document.createElement('button');c.className='btn';c.textContent='닫고 정답 보기';c.onclick=()=>{d.hidden=true};bx.appendChild(c);
+  ended=true;clearInterval(timer);
+  const secN=(Date.now()-t0)/1000,sec=secN.toFixed(1);$('tm').textContent=sec+'초';
+  const d=$('done');d.hidden=false;d.innerHTML='<div class="box"></div>';const bx=d.firstChild;
+  const addBtn=(txt,cls,fn)=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=txt;b.onclick=fn;bx.appendChild(b)};
+  if(dActive){
+    const n=dActive.n;
+    if(dActive.rank){const rec=dLoad();rec[n]={st:ok?'done':'gave',sec:+secN.toFixed(2),miss:misses};dSave(rec)}
+    bx.innerHTML=(ok?`<b>🎉 전부 찾았어요!</b><p>${sec}초 · 실수 ${misses}번${dActive.rank?' · 점수 '+fmt(secN+PEN*misses)+'초':''}</p>`:`<b>정답을 표시했어요</b><p>${dActive.rank?'포기해서 오늘 등수에서 빠져요':'연습이에요'}</p>`)+(dActive.rank?'':'<p class="note">연습 기록은 등수에 반영되지 않아요</p>');
+    const rec=dLoad(),nxt=[3,5,7].find(m=>!rec[m]);
+    if(nxt)addBtn('다음 문제 ('+NAMES[nxt]+')','primary',()=>{d.hidden=true;startDaily(nxt)});
+    else addBtn('오늘 결과 보기','primary',()=>{d.hidden=true;backToDaily()});
+    addBtn('닫고 정답 보기','',()=>{d.hidden=true});
+    return;
+  }
+  let nb='';
+  if(ok){try{const o=parseFloat(localStorage.getItem(bestKey()));if(!(o<=+sec)){localStorage.setItem(bestKey(),sec);if(o)nb=' 🏆 신기록!'}}catch(e){}}
+  bx.innerHTML=ok?`<b>🎉 전부 찾았어요!</b><p>${sec}초 · 실수 ${misses}번 · 문제 #${$('code').value}${nb}</p>`:`<b>정답을 표시했어요</b><p>다음 문제에 도전해 보세요</p>`;
+  addBtn('다음 문제','primary',()=>start(1+Math.floor(Math.random()*99999)));
+  addBtn('닫고 정답 보기','',()=>{d.hidden=true});
 }
 $('hint').onclick=()=>{
   if(ended)return;const left=L.diffs.map((d,i)=>i).filter(i=>!found.has(i));if(!left.length)return;
-  mark(L.diffs[left[Math.floor(Math.random()*left.length)]],'hint','#ffcc00');misses++;upd();
+  mark(L.diffs[left[Math.floor(Math.random()*left.length)]],'hint','#ffcc00');misses++;upd();persist();
   setTimeout(()=>document.querySelectorAll('.marks .hint').forEach(n=>n.remove()),2200);
 };
-$('giveup').onclick=()=>{if(ended)return;L.diffs.forEach((d,i)=>{if(!found.has(i)){found.add(i);mark(d,'','#ffcc00')}});upd();finish(false)};
+$('giveup').onclick=()=>{
+  if(ended)return;
+  if(dActive&&dActive.rank&&!armed){armed=true;$('giveup').textContent='정말 포기? 한 번 더 누르면 등수에서 빠져요';setTimeout(()=>{if(!ended){armed=false;$('giveup').textContent='포기하고 정답 보기'}},3500);return}
+  L.diffs.forEach((d,i)=>{if(!found.has(i)){found.add(i);mark(d,'','#ffcc00')}});upd();finish(false);
+};
+
+/* ----- 자유 플레이 ----- */
 $('next').onclick=()=>start(1+Math.floor(Math.random()*99999));
 $('theme').onchange=()=>{ti=+$('theme').value;start(parseInt($('code').value,10)||1)};
 $('share').onclick=async()=>{
@@ -201,11 +284,123 @@ $('share').onclick=async()=>{
 };
 $('go').onclick=()=>start(parseInt($('code').value,10)||1);
 $('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nDiff=+b.dataset.n;[...$('lv').children].forEach(x=>x.classList.toggle('sel',x===b));start(parseInt($('code').value,10)||1)});
+
+/* ----- 오늘의 문제 ----- */
+function showGame(on){$('gameCard').hidden=!on;$('dailyCard').hidden=on||mode!=='daily'}
+function startDaily(n){
+  if(!nick()){$('dmsg').textContent='먼저 닉네임을 정하고 저장해 주세요.';$('dnick').focus();return}
+  const rec=dLoad(),r=rec[n];
+  nDiff=n;ti=-1;
+  start(hashSeed(kst()+'|'+n));
+  dActive={n,rank:!r||r.st==='playing'};
+  if(r&&r.st==='playing'){t0=r.t0;found=new Set(r.found||[]);misses=r.miss||0;found.forEach(i=>mark(L.diffs[i]));upd()}
+  else if(!r){rec[n]={st:'playing',t0,found:[],miss:0};dSave(rec)}
+  $('dback').hidden=false;$('share').parentNode.hidden=true;$('shmsg').hidden=true;
+  const gb=$('gbanner');gb.hidden=false;
+  gb.textContent=dActive.rank?'🏆 오늘의 문제 · '+NAMES[n]+' · 첫 시도예요. 끝까지 풀면 기록돼요.':'🔁 연습 모드 · 등수에 반영되지 않아요';
+  $('best').textContent='배경: '+L.theme.name;
+  showGame(true);window.scrollTo({top:0});
+}
+function backToDaily(){
+  clearInterval(timer);dActive=null;showGame(false);renderDaily();window.scrollTo({top:0});
+}
+$('dback').onclick=backToDaily;
+$('dlist').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b)startDaily(+b.dataset.n)});
+$('nsave').onclick=()=>{
+  const v=$('dnick').value.replace(/[<>&"'`]/g,'').trim().slice(0,10);
+  if(!v){$('dmsg').textContent='닉네임을 입력해 주세요.';return}
+  try{localStorage.setItem('spot.nick',v)}catch(e){}
+  $('dnick').value=v;$('dmsg').textContent='닉네임을 "'+v+'"(으)로 저장했어요.';
+};
+function totals(rec){
+  let done=0,gave=0,time=0,miss=0;
+  [3,5,7].forEach(n=>{const r=rec[n];if(!r)return;if(r.st==='done'){done++;time+=r.sec;miss+=r.miss}else if(r.st==='gave')gave++});
+  return {done,gave,time,miss,total:time+PEN*miss};
+}
+function renderDaily(){
+  const d=kst().split('-');$('dtitle').textContent='오늘의 문제 · '+(+d[1])+'월 '+(+d[2])+'일';
+  $('dnick').value=nick();
+  const rec=dLoad();let html='';
+  [3,5,7].forEach(n=>{
+    const r=rec[n];let st='아직 안 풀었어요',btn='도전',cls='primary';
+    if(r&&r.st==='playing'){st='풀던 중이에요 (시간은 계속 가요)';btn='이어하기'}
+    else if(r&&r.st==='done'){st='✅ '+fmt(r.sec)+'초 · 실수 '+r.miss+'번';btn='연습';cls=''}
+    else if(r&&r.st==='gave'){st='⏭ 포기 (등수 제외)';btn='연습';cls=''}
+    html+=`<div class="drow"><div><b>${NAMES[n]}</b><div class="note">${st}</div></div><button class="btn ${cls}" data-n="${n}">${btn}</button></div>`;
+  });
+  $('dlist').innerHTML=html;
+  const t=totals(rec),sum=$('dsum'),sh=$('dshare');
+  sh.hidden=true;$('dshmsg').hidden=true;sum.hidden=true;
+  if(t.done===3){
+    sum.hidden=false;sum.textContent='오늘 합계 '+fmt(t.total)+'초 (시간 '+fmt(t.time)+' + 실수 '+t.miss+'×'+PEN+')';sh.hidden=false;
+    submitOnce(rec,t);
+  }else if(t.gave>0&&t.done+t.gave===3){
+    sum.hidden=false;sum.textContent='포기한 문제가 있어 오늘 등수에는 오르지 않아요.';
+  }
+  loadBoard();
+}
+async function submitOnce(rec,t){
+  if(!API)return;
+  let flag=false;try{flag=localStorage.getItem('spot.sub.'+kst())==='1'}catch(e){}
+  if(flag)return;
+  try{
+    const r=await fetch(API+'/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:devId(),nick:nick(),results:[3,5,7].map(n=>({n,sec:rec[n].sec,miss:rec[n].miss}))})});
+    const j=await r.json();
+    if(j&&(j.ok||j.already)){try{localStorage.setItem('spot.sub.'+kst(),'1')}catch(e){}loadBoard()}
+    else if(j&&j.error){$('dmsg').textContent='등수 등록 실패: '+j.error}
+  }catch(e){$('dmsg').textContent='서버에 연결하지 못했어요. 나중에 이 화면을 다시 열면 다시 시도해요.'}
+}
+async function loadBoard(){
+  const box=$('board');
+  if(!API){box.innerHTML='<p class="note">서버 연결 전이라 내 기록만 저장돼요. 서버가 연결되면 전체 등수가 여기에 떠요.</p>';return}
+  try{
+    const r=await fetch(API+'/api/board?device='+encodeURIComponent(devId()));const j=await r.json();
+    box.innerHTML='';
+    if(!j.rows||!j.rows.length){box.innerHTML='<p class="note">아직 등수가 없어요. 첫 번째 주인공이 되어 보세요!</p>';return}
+    j.rows.forEach((x,i)=>{
+      const row=document.createElement('div');row.className='brow'+(x.me?' me':'');
+      const rk=document.createElement('span');rk.className='rk';rk.textContent=(i+1<=3?['🥇','🥈','🥉'][i]:(i+1));
+      const nm=document.createElement('span');nm.className='nm';nm.textContent=x.nick;
+      const sc=document.createElement('span');sc.className='sc';sc.textContent=fmt(x.score)+'초';
+      row.append(rk,nm,sc);box.appendChild(row);
+    });
+    if(j.me&&j.me.rank>j.rows.length){
+      const row=document.createElement('div');row.className='brow me';
+      row.innerHTML='<span class="rk"></span><span class="nm"></span><span class="sc"></span>';
+      row.children[0].textContent=j.me.rank;row.children[1].textContent='나';row.children[2].textContent=fmt(j.me.score)+'초';box.appendChild(row);
+    }
+    const tn=document.createElement('p');tn.className='note';tn.textContent='오늘 참가 '+j.total+'명';box.appendChild(tn);
+  }catch(e){box.innerHTML='<p class="note">등수를 불러오지 못했어요.</p>'}
+}
+$('dshare').onclick=async()=>{
+  const rec=dLoad(),t=totals(rec),d=kst().split('-');
+  const u=location.origin&&location.origin!=='null'?location.origin+location.pathname:'';
+  const txt='틀린그림 오늘의 문제 ('+(+d[1])+'/'+(+d[2])+')\n'+(nick()||'나')+' '+fmt(t.total)+'초\n쉬움 '+fmt(rec[3].sec)+' · 보통 '+fmt(rec[5].sec)+' · 어려움 '+fmt(rec[7].sec)+'\n나보다 빠를 수 있어? '+u;
+  const m=$('dshmsg');m.hidden=false;
+  try{await navigator.clipboard.writeText(txt);m.textContent='복사했어요! 붙여넣어 보내세요.'}
+  catch(e){m.textContent=txt}
+};
+
+/* ----- 탭 ----- */
+function setMode(m){
+  mode=m;[...$('tabs').children].forEach(x=>x.classList.toggle('sel',x.dataset.m===m));
+  clearInterval(timer);dActive=null;
+  if(m==='daily'){$('freeCtl').hidden=true;$('gameCard').hidden=true;$('dailyCard').hidden=false;renderDaily()}
+  else{
+    $('dailyCard').hidden=true;$('freeCtl').hidden=false;$('gameCard').hidden=false;
+    $('dback').hidden=true;$('gbanner').hidden=true;$('share').parentNode.hidden=false;
+    ti=+$('theme').value;start(parseInt($('code').value,10)||1+Math.floor(Math.random()*99999));
+  }
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+
 (function(){
   let q={};try{new URLSearchParams(location.search).forEach((v,k)=>q[k]=v)}catch(e){}
-  if(q.n&&[3,5,7].includes(+q.n)){nDiff=+q.n;[...$('lv').children].forEach(x=>x.classList.toggle('sel',+x.dataset.n===nDiff))}
-  if(q.t!==undefined&&+q.t>=-1&&+q.t<5){ti=+q.t;$('theme').value=String(ti)}
-  start(q.c?parseInt(q.c,10)||1:1+Math.floor(Math.random()*99999));
+  if(q.c){
+    if(q.n&&[3,5,7].includes(+q.n)){nDiff=+q.n;[...$('lv').children].forEach(x=>x.classList.toggle('sel',+x.dataset.n===nDiff))}
+    if(q.t!==undefined&&+q.t>=-1&&+q.t<5){ti=+q.t;$('theme').value=String(ti)}
+    $('code').value=parseInt(q.c,10)||1;setMode('free');
+  }else setMode('daily');
 })();
 })();
 </script>
