@@ -24,7 +24,10 @@ h1{font-size:21px;margin:0;letter-spacing:-.02em}
 select{padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;flex:1 1 auto;min-width:0}
 input[type=number]{width:110px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit}
 .note{font-size:12.5px;color:var(--mute);margin:0}
-.done{text-align:center;padding:10px}.done b{font-size:21px}
+.done{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.done .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px;width:100%;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.35);animation:pop .22s ease-out}
+.done b{font-size:22px}.done p{margin:0}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
 .shake{animation:sh .25s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .hint{animation:pl .7s ease-in-out 3}@keyframes pl{50%{opacity:.25}}
 </style>
@@ -178,8 +181,8 @@ $('pA').addEventListener('click',e=>tap(e,'pA'));$('pB').addEventListener('click
 function finish(ok){
   ended=true;clearInterval(timer);const sec=((Date.now()-t0)/1000).toFixed(1);$('tm').textContent=sec+'초';let nb='';if(ok){try{const o=parseFloat(localStorage.getItem(bestKey()));if(!(o<=+sec)){localStorage.setItem(bestKey(),sec);if(o)nb=' 🏆 신기록!'}}catch(e){}}
   const d=$('done');d.hidden=false;
-  d.innerHTML=ok?`<b>🎉 전부 찾았어요!</b><p>${sec}초 · 실수 ${misses}번 · 문제 #${$('code').value}${nb}</p>`:`<b>정답을 표시했어요</b><p>다음 문제에 도전해 보세요</p>`;
-  const b=document.createElement('button');b.className='btn primary';b.textContent='다음 문제';b.onclick=()=>start(1+Math.floor(Math.random()*99999));d.appendChild(b);
+  d.innerHTML='<div class="box"></div>';const bx=d.firstChild;bx.innerHTML=ok?`<b>🎉 전부 찾았어요!</b><p>${sec}초 · 실수 ${misses}번 · 문제 #${$('code').value}${nb}</p>`:`<b>정답을 표시했어요</b><p>다음 문제에 도전해 보세요</p>`;
+  const b=document.createElement('button');b.className='btn primary';b.textContent='다음 문제';b.onclick=()=>start(1+Math.floor(Math.random()*99999));bx.appendChild(b);const c=document.createElement('button');c.className='btn';c.textContent='닫고 정답 보기';c.onclick=()=>{d.hidden=true};bx.appendChild(c);
 }
 $('hint').onclick=()=>{
   if(ended)return;const left=L.diffs.map((d,i)=>i).filter(i=>!found.has(i));if(!left.length)return;
