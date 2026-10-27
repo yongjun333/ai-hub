@@ -123,18 +123,18 @@ body.vs #fd::before{content:'🟢 '}body.vs #ms::before{content:'🔴 '}
 
   <div class="card" id="home" hidden>
     <button class="btn mbtn" id="hFree">🎮 자유 플레이</button>
-    <button class="btn mbtn" id="hDaily">🇰🇷 전국구 대결</button>
+    <button class="btn mbtn" id="hDaily">🇰🇷 전국 랭킹전</button>
     <button class="btn mbtn" id="hVs">⚔️ 1대1 대결</button>
   </div>
 
   <div class="row tabs" id="tabs" hidden>
     <button class="btn" data-m="home" aria-label="홈">🏠</button>
     <button class="btn sel" data-m="free">🎲 자유 플레이</button>
-    <button class="btn" data-m="daily">🇰🇷 전국구 대결</button>
+    <button class="btn" data-m="daily">🇰🇷 전국 랭킹전</button>
   </div>
 
   <div class="card" id="dailyCard" hidden>
-    <b id="dtitle">전국구 대결</b>
+    <b id="dtitle">전국 랭킹전</b>
     <div class="row">
       <label>닉네임</label>
       <input id="dnick" type="text" maxlength="10" placeholder="최대 10자" autocomplete="off">
@@ -542,7 +542,7 @@ function totals(rec){
   return {done,gave,time,miss,total:time+PEN*miss};
 }
 function renderDaily(){
-  const d=kst().split('-');$('dtitle').textContent='전국구 대결 · '+(+d[1])+'월 '+(+d[2])+'일';
+  const d=kst().split('-');$('dtitle').textContent='전국 랭킹전 · '+(+d[1])+'월 '+(+d[2])+'일';
   $('dnick').value=nick();
   const rec=dLoad();let html='';
   [3,5,7].forEach(n=>{
@@ -599,7 +599,7 @@ async function loadBoard(){
 $('dshare').onclick=async()=>{
   const rec=dLoad(),t=totals(rec),d=kst().split('-');
   const u=location.origin&&location.origin!=='null'?location.origin+location.pathname:'';
-  const txt='틀린그림 전국구 대결 ('+(+d[1])+'/'+(+d[2])+')\n'+(nick()||'나')+' '+fmt(t.total)+'초\n쉬움 '+fmt(rec[3].sec)+' · 보통 '+fmt(rec[5].sec)+' · 어려움 '+fmt(rec[7].sec)+'\n나보다 빠를 수 있어? '+u;
+  const txt='틀린그림 전국 랭킹전 ('+(+d[1])+'/'+(+d[2])+')\n'+(nick()||'나')+' '+fmt(t.total)+'초\n쉬움 '+fmt(rec[3].sec)+' · 보통 '+fmt(rec[5].sec)+' · 어려움 '+fmt(rec[7].sec)+'\n나보다 빠를 수 있어? '+u;
   const m=$('dshmsg');m.hidden=false;
   try{await navigator.clipboard.writeText(txt);m.textContent='복사했어요! 붙여넣어 보내세요.'}
   catch(e){m.textContent=txt}
