@@ -2,107 +2,152 @@
 <html lang="ko"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>틀린그림 자동 생성</title>
+<meta name="theme-color" content="#1fc28b">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="틀린그림">
+<title>틀린그림</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
-:root{--bg:#f6f3ee;--card:#fffdf9;--fg:#1f2a24;--mute:#6b756e;--line:#e2ddd2;--accent:#2f7d5b;--accent-fg:#fff;--warn:#d9534f;--ring:#ff2d55}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a16;--card:#1c241f;--fg:#eef3ee;--mute:#97a39a;--line:#2c372f;--accent:#4fc08d;--accent-fg:#0d1a12;--warn:#ff7a74;--ring:#ff5c7c;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#141a16;--card:#1c241f;--fg:#eef3ee;--mute:#97a39a;--line:#2c372f;--accent:#4fc08d;--accent-fg:#0d1a12;--warn:#ff7a74;--ring:#ff5c7c;color-scheme:dark}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{background:var(--bg);color:var(--fg);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 48px}
-.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-h1{font-size:21px;margin:0;letter-spacing:-.02em}
-.sub{color:var(--mute);margin:0;font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:10px 14px;border-radius:11px;font:inherit;font-weight:600;cursor:pointer}
-.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
-.btn.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+:root{--bg:#e9f5ff;--bg2:#fff6e3;--card:#ffffff;--fg:#1d2b3a;--mute:#6a7b8c;--line:#d3e3f1;--soft:#f1f7fc;--accent:#1fc28b;--accent-d:#12966a;--accent-fg:#ffffff;--blue:#4aa8ff;--blue-d:#2b86dc;--red:#ff6b6b;--red-d:#e04848;--yellow:#ffc83d;--yellow-d:#dc9f00;--warn:#ff5d5d;--ring:#ff2d55;--shadow:#c6d9ea;--head:'Jua','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a29;--bg2:#15243a;--card:#172a40;--fg:#eaf3fb;--mute:#8da3b8;--line:#28425e;--soft:#102236;--accent:#2fd9a1;--accent-d:#179a72;--accent-fg:#052a1e;--blue:#5fb4ff;--blue-d:#2f7fc9;--red:#ff7a74;--red-d:#d24d4d;--yellow:#ffd25e;--yellow-d:#c99400;--warn:#ff7a74;--ring:#ff6b86;--shadow:#0a1522;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a29;--bg2:#15243a;--card:#172a40;--fg:#eaf3fb;--mute:#8da3b8;--line:#28425e;--soft:#102236;--accent:#2fd9a1;--accent-d:#179a72;--accent-fg:#052a1e;--blue:#5fb4ff;--blue-d:#2f7fc9;--red:#ff7a74;--red-d:#d24d4d;--yellow:#ffd25e;--yellow-d:#c99400;--warn:#ff7a74;--ring:#ff6b86;--shadow:#0a1522;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{background:var(--bg);background-image:linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;color:var(--fg);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-size:15px;line-height:1.5;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));padding-block:14px 56px}
+.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.hero{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,var(--blue),var(--accent));display:flex;align-items:center;justify-content:center;font-size:25px;box-shadow:0 4px 0 var(--shadow);flex:none}
+.hero>div:nth-child(2){flex:1;min-width:0}
+h1{font-family:var(--head);font-size:27px;line-height:1.1;margin:0;font-weight:400;letter-spacing:.01em}
+.sub{color:var(--mute);margin:2px 0 0;font-size:12.5px}
+.icon{appearance:none;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);border-radius:14px;width:46px;height:46px;font-size:20px;cursor:pointer;flex:none}
+.icon:active{transform:translateY(2px);border-bottom-width:2px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:0 5px 0 var(--shadow)}
+.card>b{font-family:var(--head);font-weight:400;font-size:19px}
+.btn{appearance:none;border:2px solid var(--line);border-bottom-width:5px;background:var(--card);color:var(--fg);padding:10px 14px;border-radius:15px;font-family:var(--head);font-size:16px;font-weight:400;cursor:pointer;transition:transform .06s}
+.btn:active{transform:translateY(3px);border-bottom-width:2px}
+.btn.primary{background:var(--accent);border-color:var(--accent-d);color:var(--accent-fg)}
+.btn.sel{background:var(--accent);border-color:var(--accent-d);color:var(--accent-fg)}
+.btn.big{font-size:20px;padding:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>.btn{flex:1 1 auto}
-.stat{display:flex;gap:8px;font-weight:700;font-variant-numeric:tabular-nums}
-.stat span{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px;text-align:center;font-size:14px}
-.pane{border-radius:10px;overflow:hidden;border:1px solid var(--line);line-height:0;touch-action:manipulation}
+.tabs{background:var(--soft);padding:5px;border-radius:19px;gap:5px;border:2px solid var(--line)}
+.tabs .btn{border:0;border-bottom:0;background:transparent;color:var(--mute);border-radius:14px;padding:10px 8px;flex:1}
+.tabs .btn.sel{background:var(--card);color:var(--fg);box-shadow:0 3px 0 var(--shadow)}
+.tabs .btn:active{transform:none}
+.seg .btn{padding:9px 6px;font-size:15px}
+.stat{display:flex;gap:8px}
+.stat span{flex:1;border-radius:14px;padding:6px 4px;text-align:center;font-family:var(--head);font-size:17px;border:2px solid var(--line);border-bottom-width:4px;background:var(--soft);font-variant-numeric:tabular-nums;min-width:0;white-space:nowrap}
+#tm{border-color:var(--blue);color:var(--blue-d)}
+#fd{border-color:var(--accent);color:var(--accent-d)}
+#ms{border-color:var(--red);color:var(--red-d)}
+#tm::before{content:'⏱ '}#fd::before{content:'🎯 '}#ms::before{content:'💥 '}
+.dots{display:flex;gap:7px;justify-content:center}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line);border:2px solid var(--line);transition:.2s}
+.dots i.on{background:var(--accent);border-color:var(--accent-d);transform:scale(1.2)}
+.pane{border-radius:18px;overflow:hidden;border:3px solid var(--line);line-height:0;touch-action:manipulation;box-shadow:0 4px 0 var(--shadow);background:var(--soft)}
 .pane svg{width:100%;height:auto;display:block}
-select{padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;flex:1 1 auto;min-width:0}
-input[type=number]{width:110px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit}
+.pane svg .marks circle{transform-box:fill-box;transform-origin:center}
+.pane svg .marks circle.pop{animation:rp .35s ease-out}
+@keyframes rp{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+select,input[type=number],input[type=text]{padding:10px;border:2px solid var(--line);border-radius:13px;background:var(--soft);color:var(--fg);font:inherit;min-width:0}
+select{flex:1 1 auto}input[type=number]{width:110px}input[type=text]{flex:1 1 120px}
+label{font-size:13px;color:var(--mute)}
 .note{font-size:12.5px;color:var(--mute);margin:0}
-.done{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-.done .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px;width:100%;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.35);animation:pop .22s ease-out}
-.done b{font-size:22px}.done p{margin:0}
-@keyframes pop{from{transform:scale(.9);opacity:0}}
-input[type=text]{flex:1 1 120px;min-width:0;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit}
-.tabs .btn{flex:1}
-.drow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;background:var(--bg);border-radius:10px}
-.drow b{font-size:15px}
-.drow .btn{min-width:84px}
-.sum{font-weight:700;font-size:16px;margin:0}
-.brow{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;font-variant-numeric:tabular-nums}
-.brow.me{background:var(--bg);outline:1.5px solid var(--accent)}
-.brow .rk{width:28px;font-weight:800;color:var(--mute)}
+details.opts{border:2px dashed var(--line);border-radius:15px;padding:8px 12px}
+details.opts summary{cursor:pointer;font-family:var(--head);font-size:15px;color:var(--mute);list-style:none}
+details.opts summary::-webkit-details-marker{display:none}
+details.opts[open]{display:flex;flex-direction:column;gap:10px}
+.drow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:var(--soft);border:2px solid var(--line);border-radius:16px}
+.drow b{font-family:var(--head);font-weight:400;font-size:18px}
+.drow .btn{min-width:88px}
+.sum{font-family:var(--head);font-size:20px;margin:0;color:var(--accent-d)}
+.brow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:13px;font-variant-numeric:tabular-nums;background:var(--soft)}
+.brow.me{background:var(--card);outline:3px solid var(--accent)}
+.brow .rk{width:30px;font-family:var(--head);font-size:17px;color:var(--mute);text-align:center}
 .brow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.brow .sc{font-weight:700}
-.brow .dt{font-size:11.5px;color:var(--mute)}
-.banner{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mute)}
-.shake{animation:sh .25s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.brow .sc{font-family:var(--head);font-size:17px}
+.banner{background:var(--soft);border:2px dashed var(--line);border-radius:14px;padding:8px 10px;font-size:13px;color:var(--mute)}
+.done{position:fixed;inset:0;z-index:50;background:rgba(10,20,35,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.done .box{background:var(--card);border:3px solid var(--line);border-radius:26px;padding:24px 20px 20px;width:100%;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 0 var(--shadow),0 18px 50px rgba(0,0,0,.35);animation:pop .28s cubic-bezier(.2,1.4,.5,1)}
+.done .big{font-size:52px;line-height:1;animation:bounce .8s ease-in-out infinite}
+.done b{font-family:var(--head);font-weight:400;font-size:26px}
+.done p{margin:0}
+.done .res{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.done .res span{font-family:var(--head);font-size:18px;background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:4px 12px}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+@keyframes bounce{50%{transform:translateY(-8px)}}
+.shake{animation:sh .25s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .hint{animation:pl .7s ease-in-out 3}@keyframes pl{50%{opacity:.25}}
 </style>
 </head><body>
 
 
 <div class="wrap">
-  <div><h1>틀린그림 자동 생성</h1>
-  <p class="sub">문제를 코드가 알아서 만들어요. 매일 모두가 같은 문제를 풀고 등수를 겨뤄요.</p></div>
-
-  <div class="row tabs" id="tabs">
-    <button class="btn sel" data-m="daily">🏆 오늘의 문제</button>
-    <button class="btn" data-m="free">🎲 자유 플레이</button>
+  <div class="hero">
+    <div class="logo">🔍</div>
+    <div><h1>틀린그림</h1><p class="sub">매일 3문제 · 친구와 기록 대결</p></div>
+    <button class="icon" id="snd" aria-label="소리 켜기/끄기">🔊</button>
   </div>
 
-  <div class="card" id="dailyCard">
+  <div class="row tabs" id="tabs">
+    <button class="btn sel" data-m="free">🎲 자유 플레이</button>
+    <button class="btn" data-m="daily">🏆 오늘의 문제</button>
+  </div>
+
+  <div class="card" id="dailyCard" hidden>
     <b id="dtitle">오늘의 문제</b>
     <div class="row">
-      <label style="font-size:13px;color:var(--mute)">닉네임</label>
+      <label>닉네임</label>
       <input id="dnick" type="text" maxlength="10" placeholder="최대 10자" autocomplete="off">
       <button class="btn" id="nsave">저장</button>
     </div>
-    <p class="note" id="dmsg">쉬움·보통·어려움 3문제를 모두 풀면 합계 시간으로 등수가 매겨져요. 실수(힌트 포함) 1번마다 +3초예요.</p>
+    <p class="note" id="dmsg">3문제를 모두 풀면 합계 시간으로 등수가 매겨져요. 실수(힌트 포함) 1번마다 +3초예요.</p>
     <div id="dlist" style="display:flex;flex-direction:column;gap:8px"></div>
     <p class="sum" id="dsum" hidden></p>
-    <div class="row"><button class="btn" id="dshare" hidden>📋 결과 복사해서 친구에게 자랑하기</button></div>
+    <div class="row"><button class="btn primary" id="dshare" hidden>📋 결과 복사해서 자랑하기</button></div>
     <p class="note" id="dshmsg" hidden></p>
-    <b style="margin-top:4px">오늘의 등수</b>
-    <div id="board" style="display:flex;flex-direction:column;gap:4px"></div>
-    <p class="note">첫 시도 기록만 등수에 올라가요. 포기하면 오늘 등수에서 빠져요. 다시 풀기는 연습으로만 쓸 수 있어요. 문제는 매일 오전 0시(한국 시간)에 바뀌어요.</p>
+    <b style="margin-top:4px">🏅 오늘의 등수</b>
+    <div id="board" style="display:flex;flex-direction:column;gap:6px"></div>
+    <p class="note">첫 시도 기록만 등수에 올라가요. 포기하면 오늘 등수에서 빠져요. 다시 풀기는 연습이에요. 문제는 매일 오전 0시(한국 시간)에 바뀌어요.</p>
   </div>
 
   <div class="card" id="freeCtl" hidden>
-    <div class="row" id="lv">
-      <button class="btn" data-n="3">쉬움 3곳</button>
-      <button class="btn sel" data-n="5">보통 5곳</button>
-      <button class="btn" data-n="7">어려움 7곳</button>
+    <div class="row seg" id="lv">
+      <button class="btn" data-n="3">🌱 쉬움 3곳</button>
+      <button class="btn sel" data-n="5">🔥 보통 5곳</button>
+      <button class="btn" data-n="7">💎 어려움 7곳</button>
     </div>
-    <div class="row">
-      <label style="font-size:13px;color:var(--mute)">배경</label>
-      <select id="theme"><option value="-1">자동 (코드마다 달라요)</option><option value="0">정원</option><option value="1">바다</option><option value="2">겨울 마을</option><option value="3">우주</option><option value="4">간식 테이블</option></select>
-    </div>
-    <div class="row">
-      <label style="font-size:13px;color:var(--mute)">문제 코드</label>
-      <input id="code" type="number" inputmode="numeric" min="1" max="99999">
-      <button class="btn" id="go">이 코드로 시작</button>
-      <button class="btn primary" id="next">🎲 새 문제</button>
-    </div>
+    <button class="btn primary big" id="next">🎲 새 문제</button>
+    <details class="opts">
+      <summary>⚙ 옵션 (배경 · 문제 코드)</summary>
+      <div class="row">
+        <label>배경</label>
+        <select id="theme"><option value="-1">자동 (코드마다 달라요)</option><option value="0">정원</option><option value="1">바다</option><option value="2">겨울 마을</option><option value="3">우주</option><option value="4">간식 테이블</option></select>
+      </div>
+      <div class="row">
+        <label>문제 코드</label>
+        <input id="code" type="number" inputmode="numeric" min="1" max="99999">
+        <button class="btn" id="go">이 코드로 시작</button>
+      </div>
+    </details>
   </div>
 
   <div class="card" id="gameCard" hidden>
     <div class="row"><button class="btn" id="dback" hidden>← 오늘의 문제로</button></div>
     <div class="banner" id="gbanner" hidden></div>
     <div class="stat"><span id="tm">0.0초</span><span id="fd">0 / 0</span><span id="ms">실수 0</span></div>
+    <div class="dots" id="dots"></div>
     <p class="note" id="best"></p>
     <div class="pane" id="pA"></div>
     <div class="pane" id="pB"></div>
-    <div class="row"><button class="btn" id="hint">💡 힌트 (실수 +1)</button><button class="btn" id="giveup">포기하고 정답 보기</button></div>
-    <div class="row"><button class="btn" id="share">🔗 이 문제 링크 복사 (친구에게 보내기)</button></div>
+    <div class="row"><button class="btn" id="hint">💡 힌트 (+1)</button><button class="btn" id="giveup">포기하고 정답 보기</button></div>
+    <div class="row"><button class="btn" id="share">🔗 이 문제 링크 복사</button></div>
     <p class="note" id="shmsg" hidden></p>
     <div class="done" id="done" hidden></div>
-    <p class="note">위·아래 그림에서 다른 곳을 찾아 탭하세요. 어느 쪽 그림을 탭해도 돼요.</p>
+    <p class="note">위·아래 그림에서 다른 곳을 찾아 탭하세요. 어느 쪽을 탭해도 돼요.</p>
   </div>
 </div>
 
@@ -209,6 +254,25 @@ function devId(){
   catch(e){if(!_dev)_dev='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);return _dev}
 }
 
+/* ----- 소리 · 진동 ----- */
+let muted=false;try{muted=localStorage.getItem('spot.mute')==='1'}catch(e){}
+let AC=null;
+function snd(k){
+  if(muted)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+    const seq={hit:[[660,.08],[880,.12]],miss:[[170,.14]],win:[[523,.1],[659,.1],[784,.1],[1046,.26]],lose:[[300,.13],[220,.22]]}[k];
+    let t=AC.currentTime;
+    seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=(k==='miss'||k==='lose')?'square':'triangle';o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+      o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.03);t+=d*.9});
+  }catch(e){}
+}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function showSnd(){$('snd').textContent=muted?'🔇':'🔊'}
+$('snd').onclick=()=>{muted=!muted;try{localStorage.setItem('spot.mute',muted?'1':'0')}catch(e){}showSnd();if(!muted)snd('hit')};
+showSnd();
+
 /* ----- 게임 공통 ----- */
 function start(seed){
   seed=Math.max(1,Math.min(99999,seed|0));$('code').value=seed;
@@ -219,11 +283,11 @@ function start(seed){
 }
 function bestKey(){return 'spot.best.'+nDiff}
 function showBest(){let b=null;try{b=localStorage.getItem(bestKey())}catch(e){}$('best').textContent='배경: '+L.theme.name+(b?' · 내 최고 기록('+nDiff+'곳) '+b+'초':'')}
-function upd(){$('fd').textContent=found.size+' / '+L.diffs.length;$('ms').textContent='실수 '+misses}
+function upd(){$('fd').textContent=found.size+' / '+L.diffs.length;$('ms').textContent='실수 '+misses;$('dots').innerHTML=L.diffs.map((_,i)=>'<i class="'+(found.has(i)?'on':'')+'"></i>').join('')}
 function mark(d,cls,color){
   ['pA','pB'].forEach(id=>{
     const g=$(id).querySelector('.marks');
-    g.insertAdjacentHTML('beforeend',`<circle class="${cls||''}" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${(d.r+3).toFixed(1)}" fill="none" stroke="${color||'var(--ring)'}" stroke-width="3.5"/>`);
+    g.insertAdjacentHTML('beforeend',`<circle class="${cls||'pop'}" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${(d.r+3).toFixed(1)}" fill="none" stroke="${color||'var(--ring)'}" stroke-width="3.5"/>`);
   });
 }
 function persist(){
@@ -235,8 +299,8 @@ function tap(e,id){
   const svg=$(id).querySelector('svg'),b=svg.getBoundingClientRect();
   const x=(e.clientX-b.left)/b.width*VW,y=(e.clientY-b.top)/b.height*VH;
   let hit=-1;L.diffs.forEach((d,i)=>{if(!found.has(i)&&Math.hypot(x-d.x,y-d.y)<=d.r+8)hit=i});
-  if(hit>=0){found.add(hit);mark(L.diffs[hit]);upd();persist();if(found.size===L.diffs.length)finish(true)}
-  else{misses++;upd();persist();const p=$(id);p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}
+  if(hit>=0){found.add(hit);mark(L.diffs[hit]);upd();persist();snd('hit');buzz(12);if(found.size===L.diffs.length)finish(true)}
+  else{misses++;upd();persist();snd('miss');buzz(40);const p=$(id);p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}
 }
 $('pA').addEventListener('click',e=>tap(e,'pA'));$('pB').addEventListener('click',e=>tap(e,'pB'));
 
@@ -248,7 +312,8 @@ function finish(ok){
   if(dActive){
     const n=dActive.n;
     if(dActive.rank){const rec=dLoad();rec[n]={st:ok?'done':'gave',sec:+secN.toFixed(2),miss:misses};dSave(rec)}
-    bx.innerHTML=(ok?`<b>🎉 전부 찾았어요!</b><p>${sec}초 · 실수 ${misses}번${dActive.rank?' · 점수 '+fmt(secN+PEN*misses)+'초':''}</p>`:`<b>정답을 표시했어요</b><p>${dActive.rank?'포기해서 오늘 등수에서 빠져요':'연습이에요'}</p>`)+(dActive.rank?'':'<p class="note">연습 기록은 등수에 반영되지 않아요</p>');
+    snd(ok?'win':'lose');
+    bx.innerHTML=(ok?`<div class="big">🎉</div><b>전부 찾았어요!</b><div class="res"><span>⏱ ${sec}초</span><span>💥 ${misses}번</span>${dActive.rank?'<span>🏁 '+fmt(secN+PEN*misses)+'점</span>':''}</div>`:`<div class="big">🫠</div><b>정답을 표시했어요</b><p>${dActive.rank?'포기해서 오늘 등수에서 빠져요':'연습이에요'}</p>`)+(dActive.rank?'':'<p class="note">연습 기록은 등수에 반영되지 않아요</p>');
     const rec=dLoad(),nxt=[3,5,7].find(m=>!rec[m]);
     if(nxt)addBtn('다음 문제 ('+NAMES[nxt]+')','primary',()=>{d.hidden=true;startDaily(nxt)});
     else addBtn('오늘 결과 보기','primary',()=>{d.hidden=true;backToDaily()});
@@ -257,7 +322,8 @@ function finish(ok){
   }
   let nb='';
   if(ok){try{const o=parseFloat(localStorage.getItem(bestKey()));if(!(o<=+sec)){localStorage.setItem(bestKey(),sec);if(o)nb=' 🏆 신기록!'}}catch(e){}}
-  bx.innerHTML=ok?`<b>🎉 전부 찾았어요!</b><p>${sec}초 · 실수 ${misses}번 · 문제 #${$('code').value}${nb}</p>`:`<b>정답을 표시했어요</b><p>다음 문제에 도전해 보세요</p>`;
+  snd(ok?'win':'lose');
+  bx.innerHTML=ok?`<div class="big">🎉</div><b>전부 찾았어요!</b><div class="res"><span>⏱ ${sec}초</span><span>💥 ${misses}번</span></div><p class="note">문제 #${$('code').value}${nb}</p>`:`<div class="big">🫠</div><b>정답을 표시했어요</b><p>다음 문제에 도전해 보세요</p>`;
   addBtn('다음 문제','primary',()=>start(1+Math.floor(Math.random()*99999)));
   addBtn('닫고 정답 보기','',()=>{d.hidden=true});
 }
@@ -326,7 +392,7 @@ function renderDaily(){
     if(r&&r.st==='playing'){st='풀던 중이에요 (시간은 계속 가요)';btn='이어하기'}
     else if(r&&r.st==='done'){st='✅ '+fmt(r.sec)+'초 · 실수 '+r.miss+'번';btn='연습';cls=''}
     else if(r&&r.st==='gave'){st='⏭ 포기 (등수 제외)';btn='연습';cls=''}
-    html+=`<div class="drow"><div><b>${NAMES[n]}</b><div class="note">${st}</div></div><button class="btn ${cls}" data-n="${n}">${btn}</button></div>`;
+    html+=`<div class="drow"><div><b>${{3:'🌱',5:'🔥',7:'💎'}[n]} ${NAMES[n]}</b><div class="note">${st}</div></div><button class="btn ${cls}" data-n="${n}">${btn}</button></div>`;
   });
   $('dlist').innerHTML=html;
   const t=totals(rec),sum=$('dsum'),sh=$('dshare');
@@ -400,7 +466,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
     if(q.n&&[3,5,7].includes(+q.n)){nDiff=+q.n;[...$('lv').children].forEach(x=>x.classList.toggle('sel',+x.dataset.n===nDiff))}
     if(q.t!==undefined&&+q.t>=-1&&+q.t<5){ti=+q.t;$('theme').value=String(ti)}
     $('code').value=parseInt(q.c,10)||1;setMode('free');
-  }else setMode('daily');
+  }else setMode('free');
 })();
 })();
 </script>
