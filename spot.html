@@ -79,11 +79,38 @@ details.opts[open]{display:flex;flex-direction:column;gap:10px}
 .done .res span{font-family:var(--head);font-size:18px;background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:4px 12px}
 @keyframes pop{from{transform:scale(.8);opacity:0}}
 @keyframes bounce{50%{transform:translateY(-8px)}}
+.logo{cursor:pointer}
+.tabs .btn[data-m=home]{flex:0 0 54px;padding-left:0;padding-right:0}
+body.playing .hero,body.playing #tabs{display:none}
+body.playing{padding-block:10px}
+body.dl{--ov:246px}
+#gameCard{padding:10px;gap:8px}
+#gameCard .note,#gameCard .shrow{display:none}
+.gtop{display:flex;gap:6px;align-items:stretch}
+.gtop .sq{flex:0 0 44px;padding:0;font-size:18px;line-height:1}
+.gtop .stat{flex:1;min-width:0;gap:5px}
+.gtop .stat span{font-size:15px;padding:6px 2px}
+#gameCard .pane{width:100%;max-width:max(230px,calc((100dvh - var(--ov,210px)) / 2 * 4 / 3));align-self:center}
+#gameCard .banner{padding:5px 10px;font-size:12.5px}
+#gameCard>.row{flex-wrap:nowrap;gap:6px}#gameCard>.row .btn{padding:9px 4px;font-size:15px;white-space:nowrap}
+.mbtn{width:100%;padding:20px 14px;font-size:22px;text-align:center}
+.same{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border:2px dashed var(--line);border-radius:16px;padding:10px 12px;font-size:13px;line-height:1.5;color:var(--mute)}
+.same b{color:var(--fg);font-family:var(--head);font-weight:400}
+#vsCard .btn.big,#vcopy,#vLeave,#vBack{width:100%}
+#vsEntry,#vsLobby{display:flex;flex-direction:column;gap:12px}
+.vcode{font-family:var(--head);font-size:44px;letter-spacing:.18em;text-align:center;background:var(--soft);border:2px solid var(--line);border-radius:18px;padding:6px 0 6px .18em;user-select:all}
+.vpl{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--soft);border:2px solid var(--line);border-radius:16px;font-family:var(--head);font-size:18px}
+.vpl .dot{width:12px;height:12px;border-radius:50%;background:var(--accent);flex:none}.vpl.off .dot{background:var(--line)}.vpl.wait{color:var(--mute);border-style:dashed}
+.vpl .tag{margin-left:auto;font-size:13px;color:var(--mute);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+.dots i.opp{background:var(--red);border-color:var(--red-d);transform:scale(1.2)}
+body.vs #gameCard>.row{display:none}
+body.vs{--ov:176px}
+body.vs #fd::before{content:'🟢 '}body.vs #ms::before{content:'🔴 '}
+.done.solid{background:var(--bg)}
+.pane.lock{opacity:.5}
 .shake{animation:sh .25s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .hint{animation:pl .7s ease-in-out 3}@keyframes pl{50%{opacity:.25}}
 </style>
-</head><body>
-
 
 <div class="wrap">
   <div class="hero">
@@ -92,7 +119,14 @@ details.opts[open]{display:flex;flex-direction:column;gap:10px}
     <button class="icon" id="snd" aria-label="소리 켜기/끄기">🔊</button>
   </div>
 
-  <div class="row tabs" id="tabs">
+  <div class="card" id="home" hidden>
+    <button class="btn mbtn" id="hFree">🎮 자유 플레이</button>
+    <button class="btn mbtn" id="hDaily">🏆 오늘의 문제</button>
+    <button class="btn mbtn" id="hVs">⚔️ 1대1 대결</button>
+  </div>
+
+  <div class="row tabs" id="tabs" hidden>
+    <button class="btn" data-m="home" aria-label="홈">🏠</button>
     <button class="btn sel" data-m="free">🎲 자유 플레이</button>
     <button class="btn" data-m="daily">🏆 오늘의 문제</button>
   </div>
@@ -104,6 +138,7 @@ details.opts[open]{display:flex;flex-direction:column;gap:10px}
       <input id="dnick" type="text" maxlength="10" placeholder="최대 10자" autocomplete="off">
       <button class="btn" id="nsave">저장</button>
     </div>
+    <div class="same"><span>👥</span><span><b>오늘 모두가 같은 문제를 풀어요.</b> 친구와 같은 그림으로 겨루는 거예요.</span></div>
     <p class="note" id="dmsg">3문제를 모두 풀면 합계 시간으로 등수가 매겨져요. 실수(힌트 포함) 1번마다 +3초예요.</p>
     <div id="dlist" style="display:flex;flex-direction:column;gap:8px"></div>
     <p class="sum" id="dsum" hidden></p>
@@ -114,37 +149,67 @@ details.opts[open]{display:flex;flex-direction:column;gap:10px}
     <p class="note">첫 시도 기록만 등수에 올라가요. 포기하면 오늘 등수에서 빠져요. 다시 풀기는 연습이에요. 문제는 매일 오전 0시(한국 시간)에 바뀌어요.</p>
   </div>
 
+  <div class="card" id="vsCard" hidden>
+    <div id="vsEntry">
+      <b>⚔️ 1대1 대결</b>
+      <p class="note">같은 그림을 동시에 풀어요. 틀린 곳을 먼저 찾는 사람이 점수를 가져가고, 절반을 넘게 찾으면 이겨요.</p>
+      <div class="row"><label>닉네임</label><input id="vnick" type="text" maxlength="10" placeholder="최대 10자" autocomplete="off"></div>
+      <button class="btn primary big" id="vCreate">방 만들기</button>
+      <div class="row"><input id="vcode" type="text" maxlength="4" placeholder="방 코드 4자리" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="vJoin">입장</button></div>
+      <p class="note" id="vmsg"></p>
+      <button class="btn" id="vBack">← 홈</button>
+    </div>
+    <div id="vsLobby" hidden>
+      <b>방 코드</b>
+      <div class="vcode" id="vroom">----</div>
+      <button class="btn" id="vcopy">🔗 초대 링크 복사</button>
+      <div id="vplayers" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div id="vcfgHost" style="display:flex;flex-direction:column;gap:10px">
+        <div class="row seg" id="vlv">
+          <button class="btn" data-n="3">🌱 3곳</button>
+          <button class="btn sel" data-n="5">🔥 5곳</button>
+          <button class="btn" data-n="7">💎 7곳</button>
+        </div>
+        <div class="row"><label>배경</label><select id="vtheme"><option value="-1">랜덤</option><option value="0">정원</option><option value="1">바다</option><option value="2">겨울 마을</option><option value="3">우주</option><option value="4">간식 테이블</option></select></div>
+      </div>
+      <p class="note" id="vcfgGuest" hidden></p>
+      <button class="btn primary big" id="vStart">▶ 시작</button>
+      <p class="note" id="vlmsg"></p>
+      <button class="btn" id="vLeave">방 나가기</button>
+    </div>
+  </div>
+
   <div class="card" id="freeCtl" hidden>
+    <b>🎮 자유 플레이</b>
     <div class="row seg" id="lv">
       <button class="btn" data-n="3">🌱 쉬움 3곳</button>
       <button class="btn sel" data-n="5">🔥 보통 5곳</button>
       <button class="btn" data-n="7">💎 어려움 7곳</button>
     </div>
-    <button class="btn primary big" id="next">🎲 새 문제</button>
+    <div class="row">
+      <label>배경</label>
+      <select id="theme"><option value="-1">랜덤</option><option value="0">정원</option><option value="1">바다</option><option value="2">겨울 마을</option><option value="3">우주</option><option value="4">간식 테이블</option></select>
+    </div>
+    <button class="btn primary big" id="next">▶ 시작</button>
     <details class="opts">
-      <summary>⚙ 옵션 (배경 · 문제 코드)</summary>
+      <summary>🔢 문제 코드로 시작 (친구와 같은 문제)</summary>
       <div class="row">
-        <label>배경</label>
-        <select id="theme"><option value="-1">자동 (코드마다 달라요)</option><option value="0">정원</option><option value="1">바다</option><option value="2">겨울 마을</option><option value="3">우주</option><option value="4">간식 테이블</option></select>
-      </div>
-      <div class="row">
-        <label>문제 코드</label>
-        <input id="code" type="number" inputmode="numeric" min="1" max="99999">
+        <input id="code" type="number" inputmode="numeric" min="1" max="99999" placeholder="1~99999">
         <button class="btn" id="go">이 코드로 시작</button>
       </div>
     </details>
   </div>
 
   <div class="card" id="gameCard" hidden>
-    <div class="row"><button class="btn" id="dback" hidden>← 오늘의 문제로</button></div>
+    <div class="gtop"><button class="btn sq" id="dback" aria-label="뒤로">←</button><button class="btn sq" id="ghome" aria-label="홈">🏠</button>
+      <div class="stat"><span id="tm">0.0초</span><span id="fd">0 / 0</span><span id="ms">0</span></div></div>
     <div class="banner" id="gbanner" hidden></div>
-    <div class="stat"><span id="tm">0.0초</span><span id="fd">0 / 0</span><span id="ms">실수 0</span></div>
     <div class="dots" id="dots"></div>
     <p class="note" id="best"></p>
     <div class="pane" id="pA"></div>
     <div class="pane" id="pB"></div>
     <div class="row"><button class="btn" id="hint">💡 힌트 (+1)</button><button class="btn" id="giveup">포기하고 정답 보기</button></div>
-    <div class="row"><button class="btn" id="share">🔗 이 문제 링크 복사</button></div>
+    <div class="row shrow"><button class="btn" id="share">🔗 이 문제 링크 복사</button></div>
     <p class="note" id="shmsg" hidden></p>
     <div class="done" id="done" hidden></div>
     <p class="note">위·아래 그림에서 다른 곳을 찾아 탭하세요. 어느 쪽을 탭해도 돼요.</p>
@@ -237,6 +302,7 @@ function render(L,v){
 
 /* ===== 서버 주소: 서버를 만든 뒤 여기에 넣으세요. 비워 두면 내 기록만 저장돼요 ===== */
 const API='https://spot-api.yongjunsam1.workers.dev';
+const LIVE='wss://spot-live.yongjunsam1.workers.dev';
 const PEN=3;
 let L=null,found,misses,t0,timer,ended,nDiff=5,ti=-1;
 let mode='daily',dActive=null,armed=false;
@@ -261,7 +327,7 @@ function snd(k){
   if(muted)return;
   try{
     AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
-    const seq={hit:[[660,.08],[880,.12]],miss:[[170,.14]],win:[[523,.1],[659,.1],[784,.1],[1046,.26]],lose:[[300,.13],[220,.22]]}[k];
+    const seq={hit:[[660,.08],[880,.12]],miss:[[170,.14]],win:[[523,.1],[659,.1],[784,.1],[1046,.26]],lose:[[300,.13],[220,.22]],opp:[[392,.07],[294,.09]]}[k];
     let t=AC.currentTime;
     seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=(k==='miss'||k==='lose')?'square':'triangle';o.frequency.value=f;
       g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
@@ -283,7 +349,7 @@ function start(seed){
 }
 function bestKey(){return 'spot.best.'+nDiff}
 function showBest(){let b=null;try{b=localStorage.getItem(bestKey())}catch(e){}$('best').textContent='배경: '+L.theme.name+(b?' · 내 최고 기록('+nDiff+'곳) '+b+'초':'')}
-function upd(){$('fd').textContent=found.size+' / '+L.diffs.length;$('ms').textContent='실수 '+misses;$('dots').innerHTML=L.diffs.map((_,i)=>'<i class="'+(found.has(i)?'on':'')+'"></i>').join('')}
+function upd(){$('fd').textContent=found.size+' / '+L.diffs.length;$('ms').textContent=misses;$('dots').innerHTML=L.diffs.map((_,i)=>'<i class="'+(found.has(i)?'on':'')+'"></i>').join('')}
 function mark(d,cls,color){
   ['pA','pB'].forEach(id=>{
     const g=$(id).querySelector('.marks');
@@ -295,6 +361,7 @@ function persist(){
   const rec=dLoad();rec[dActive.n]={st:'playing',t0,found:[...found],miss:misses};dSave(rec);
 }
 function tap(e,id){
+  if(vs.on)return vsTap(e,id);
   if(ended)return;
   const svg=$(id).querySelector('svg'),b=svg.getBoundingClientRect();
   const x=(e.clientX-b.left)/b.width*VW,y=(e.clientY-b.top)/b.height*VH;
@@ -324,7 +391,9 @@ function finish(ok){
   if(ok){try{const o=parseFloat(localStorage.getItem(bestKey()));if(!(o<=+sec)){localStorage.setItem(bestKey(),sec);if(o)nb=' 🏆 신기록!'}}catch(e){}}
   snd(ok?'win':'lose');
   bx.innerHTML=ok?`<div class="big">🎉</div><b>전부 찾았어요!</b><div class="res"><span>⏱ ${sec}초</span><span>💥 ${misses}번</span></div><p class="note">문제 #${$('code').value}${nb}</p>`:`<div class="big">🫠</div><b>정답을 표시했어요</b><p>다음 문제에 도전해 보세요</p>`;
-  addBtn('다음 문제','primary',()=>start(1+Math.floor(Math.random()*99999)));
+  addBtn('다음 문제','primary',()=>start(rnd()));
+  addBtn('🔗 친구에게 이 문제 보내기','',function(){shareLink(this)});
+  addBtn('옵션 바꾸기','',()=>{d.hidden=true;backToFree()});
   addBtn('닫고 정답 보기','',()=>{d.hidden=true});
 }
 $('hint').onclick=()=>{
@@ -339,20 +408,29 @@ $('giveup').onclick=()=>{
 };
 
 /* ----- 자유 플레이 ----- */
-$('next').onclick=()=>start(1+Math.floor(Math.random()*99999));
-$('theme').onchange=()=>{ti=+$('theme').value;start(parseInt($('code').value,10)||1)};
-$('share').onclick=async()=>{
+function beginFree(seed){
+  ti=+$('theme').value;
+  $('freeCtl').hidden=true;$('gameCard').hidden=false;$('gbanner').hidden=true;
+  $('dback').dataset.k='free';document.body.classList.add('playing');document.body.classList.remove('dl');
+  start(seed);window.scrollTo({top:0});
+}
+function backToFree(){
+  clearInterval(timer);$('done').hidden=true;$('gameCard').hidden=true;$('freeCtl').hidden=false;
+  document.body.classList.remove('playing','dl');window.scrollTo({top:0});
+}
+const rnd=()=>1+Math.floor(Math.random()*99999);
+$('next').onclick=()=>beginFree(rnd());
+$('go').onclick=()=>beginFree(parseInt($('code').value,10)||1);
+async function shareLink(btn){
   const u=location.origin&&location.origin!=='null'?location.origin+location.pathname:'';
   const link=(u||'(배포 주소)')+'?c='+$('code').value+'&n='+nDiff+'&t='+ti;
-  const m=$('shmsg');m.hidden=false;
-  try{await navigator.clipboard.writeText(link);m.textContent='복사했어요! 친구에게 보내세요: '+link}
-  catch(e){m.textContent='아래 링크를 길게 눌러 복사하세요: '+link}
-};
-$('go').onclick=()=>start(parseInt($('code').value,10)||1);
-$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nDiff=+b.dataset.n;[...$('lv').children].forEach(x=>x.classList.toggle('sel',x===b));start(parseInt($('code').value,10)||1)});
+  try{await navigator.clipboard.writeText(link);btn.textContent='✅ 복사했어요'}
+  catch(e){btn.textContent=link}
+}
+$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nDiff=+b.dataset.n;[...$('lv').children].forEach(x=>x.classList.toggle('sel',x===b))});
 
 /* ----- 오늘의 문제 ----- */
-function showGame(on){$('gameCard').hidden=!on;$('dailyCard').hidden=on||mode!=='daily'}
+function showGame(on){$('gameCard').hidden=!on;$('dailyCard').hidden=on||mode!=='daily';document.body.classList.toggle('playing',on);document.body.classList.toggle('dl',on)}
 function startDaily(n){
   if(!nick()){$('dmsg').textContent='먼저 닉네임을 정하고 저장해 주세요.';$('dnick').focus();return}
   const rec=dLoad(),r=rec[n];
@@ -361,16 +439,16 @@ function startDaily(n){
   dActive={n,rank:!r||r.st==='playing'};
   if(r&&r.st==='playing'){t0=r.t0;found=new Set(r.found||[]);misses=r.miss||0;found.forEach(i=>mark(L.diffs[i]));upd()}
   else if(!r){rec[n]={st:'playing',t0,found:[],miss:0};dSave(rec)}
-  $('dback').hidden=false;$('share').parentNode.hidden=true;$('shmsg').hidden=true;
+  $('dback').dataset.k='daily';
   const gb=$('gbanner');gb.hidden=false;
-  gb.textContent=dActive.rank?'🏆 오늘의 문제 · '+NAMES[n]+' · 첫 시도예요. 끝까지 풀면 기록돼요.':'🔁 연습 모드 · 등수에 반영되지 않아요';
-  $('best').textContent='배경: '+L.theme.name;
+  gb.textContent=dActive.rank?'🏆 첫 시도 · '+NAMES[n]+' · 끝까지 풀면 기록돼요':'🔁 연습 모드 · '+NAMES[n]+' · 등수 제외';
   showGame(true);window.scrollTo({top:0});
 }
 function backToDaily(){
   clearInterval(timer);dActive=null;showGame(false);renderDaily();window.scrollTo({top:0});
 }
-$('dback').onclick=backToDaily;
+$('dback').onclick=()=>{const k=$('dback').dataset.k;if(k==='vs')vsExitAsk();else if(k==='daily')backToDaily();else backToFree()};
+$('ghome').onclick=()=>{if(vs.on&&document.body.classList.contains('vs'))vsExitAsk();else setMode('home')};
 $('dlist').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b)startDaily(+b.dataset.n)});
 $('nsave').onclick=()=>{
   const v=$('dnick').value.replace(/[<>&"'`]/g,'').trim().slice(0,10);
@@ -448,16 +526,201 @@ $('dshare').onclick=async()=>{
 };
 
 /* ----- 탭 ----- */
+
+/* ----- 1대1 실시간 대결 ----- */
+const vs={on:false,ws:null,code:'',slot:0,st:null,offset:0,gameKey:'',resultKey:'',startLocal:0,live:false,lockUntil:0,retry:0,closing:false,ping:null,cd:null,created:false};
+const CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode=()=>Array.from({length:4},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
+const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
+function vsMsg(t){$('vmsg').textContent=t||''}
+function vsView(v){$('vsEntry').hidden=v!=='entry';$('vsLobby').hidden=v!=='lobby'}
+function vsSend(o){try{if(vs.ws&&vs.ws.readyState===1)vs.ws.send(JSON.stringify(o))}catch(e){}}
+function vsStopGame(){
+  clearInterval(timer);clearInterval(vs.cd);vs.live=false;ended=true;
+  $('done').hidden=true;$('done').classList.remove('solid');
+  document.body.classList.remove('playing','vs','dl');$('gameCard').hidden=true;
+}
+function vsClose(){
+  vs.closing=true;clearInterval(vs.ping);
+  if(vs.ws){try{vs.ws.onclose=null;vsSend({t:'leave'});vs.ws.close()}catch(e){}}
+  vs.ws=null;vs.st=null;vs.gameKey='';vs.resultKey='';vs.on=false;
+}
+function vsLeaveToEntry(msg){
+  vsClose();vsStopGame();vs.on=false;
+  $('vsCard').hidden=false;vsView('entry');vsMsg(msg||'');window.scrollTo({top:0});
+}
+function vsOpen(code,create){
+  if(!LIVE){vsMsg('대결 서버가 연결된 배포 사이트에서만 쓸 수 있어요.');return}
+  const nk=$('vnick').value.replace(/[<>&"'`]/g,'').trim().slice(0,10);
+  if(!nk){vsMsg('닉네임을 입력해 주세요.');$('vnick').focus();return}
+  try{localStorage.setItem('spot.nick',nk)}catch(e){}
+  vsClose();vs.closing=false;vs.on=true;vs.code=code;vs.created=create;vs.retry=0;vsMsg('연결 중...');
+  vsConnect(create);
+}
+function vsConnect(create){
+  let ws;try{ws=new WebSocket(LIVE+'/ws/'+vs.code)}catch(e){vsLeaveToEntry('연결에 실패했어요.');return}
+  vs.ws=ws;let got=false;
+  ws.onopen=()=>{ws.send(JSON.stringify({t:'join',dev:devId(),nick:nick(),create:!!create}));clearInterval(vs.ping);vs.ping=setInterval(()=>{try{ws.send('ping')}catch(e){}},20000)};
+  ws.onmessage=e=>{
+    if(e.data==='pong')return;let m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(vs.ws!==ws)return;
+    if(m.t==='err'){
+      vs.closing=true;
+      if(m.code==='taken'&&vs.created&&vs.retry<4){vs.retry++;vs.code=newCode();vs.closing=false;vsConnect(true);return}
+      vsLeaveToEntry(m.msg||'입장하지 못했어요.');return;
+    }
+    if(m.t==='state'){got=true;vs.retry=0;vsOnState(m)}
+  };
+  ws.onclose=()=>{
+    if(vs.ws!==ws||vs.closing)return;
+    clearInterval(vs.ping);
+    if(got&&vs.retry<6){vs.retry++;vsMsg('');vs.created=false;setTimeout(()=>{if(vs.on&&!vs.closing&&vs.ws===ws){vsConnect(false)}},1200)}
+    else vsLeaveToEntry('연결이 끊겼어요.');
+  };
+}
+function vsOnState(m){
+  vs.st=m;vs.slot=m.slot;vs.offset=m.now-Date.now();
+  if(m.phase==='lobby'){
+    if(!$('gameCard').hidden||document.body.classList.contains('vs'))vsStopGame();
+    $('vsCard').hidden=false;renderLobby(m);return;
+  }
+  const key=m.seed+'|'+m.startAt;
+  if(vs.gameKey!==key){vs.gameKey=key;vsBegin(m)}
+  vsApply(m);
+  if(m.phase==='done')vsFinish(m,key);
+}
+function renderLobby(m){
+  vsView('lobby');
+  $('vroom').textContent=vs.code;
+  const me=m.slot,host=m.host===me;
+  const rows=[0,1].map(i=>{const p=m.players[i];
+    if(!p)return '<div class="vpl wait"><span class="dot"></span><span>상대를 기다리는 중...</span></div>';
+    return '<div class="vpl'+(p.online?'':' off')+'"><span class="dot"></span><span class="nm"></span><span class="tag">'+(i===m.host?'방장':'')+(i===me?(i===m.host?' · 나':'나'):'')+'</span></div>'}).join('');
+  const box=$('vplayers');box.innerHTML=rows;
+  [...box.querySelectorAll('.nm')].forEach((el,k)=>{const ps=m.players.filter(Boolean);el.textContent=ps[k]?ps[k].nick:''});
+  $('vcfgHost').hidden=!host;$('vcfgGuest').hidden=host;
+  [...$('vlv').children].forEach(b=>b.classList.toggle('sel',+b.dataset.n===m.cfg.n));
+  if(document.activeElement!==$('vtheme'))$('vtheme').value=String(m.cfg.theme);
+  $('vcfgGuest').textContent='설정: '+NAMES[m.cfg.n]+' · 배경 '+($('vtheme').options[[-1,0,1,2,3,4].indexOf(m.cfg.theme)]||{}).textContent;
+  const both=m.players[0]&&m.players[1]&&m.players[0].online&&m.players[1].online;
+  $('vStart').hidden=!host;$('vStart').disabled=!both;
+  $('vlmsg').textContent=host?(both?'준비됐어요! 시작을 눌러요.':'친구가 코드를 입력하면 시작할 수 있어요.'):'방장이 시작하길 기다리는 중이에요.';
+}
+function vsBegin(m){
+  clearInterval(timer);clearInterval(vs.cd);
+  nDiff=m.cfg.n;ti=m.cfg.theme;
+  L=make(m.seed,nDiff,ti);found=new Set();misses=0;ended=false;vs.live=true;vs.lockUntil=0;
+  $('pA').innerHTML=render(L,'A');$('pB').innerHTML=render(L,'B');
+  $('vsCard').hidden=true;$('freeCtl').hidden=true;$('dailyCard').hidden=true;$('home').hidden=true;$('tabs').hidden=true;
+  $('gameCard').hidden=false;$('done').hidden=true;$('done').classList.remove('solid');
+  document.body.classList.add('playing','vs');document.body.classList.remove('dl');
+  $('dback').dataset.k='vs';
+  const opp=m.players[1-m.slot];
+  const gb=$('gbanner');gb.hidden=false;gb.textContent='⚔️ '+(opp?opp.nick:'상대')+' · '+NAMES[m.cfg.n]+' · 먼저 과반을 찾으면 승리';
+  vs.startLocal=m.startAt-vs.offset;vsHud(m);
+  window.scrollTo({top:0});
+  const d=$('done');
+  if(vs.startLocal>Date.now()+50&&m.phase==='playing'){
+    d.hidden=false;d.classList.add('solid');
+    const tick=()=>{const left=vs.startLocal-Date.now();
+      if(left<=0){clearInterval(vs.cd);d.hidden=true;d.classList.remove('solid');snd('win');return}
+      const n=Math.ceil(left/1000);d.innerHTML='<div class="box"><div class="big">'+n+'</div><b>준비하세요!</b><p class="note">'+(opp?opp.nick:'상대')+'님과 대결</p></div>'};
+    tick();vs.cd=setInterval(tick,100);
+  }
+  timer=setInterval(()=>{if(!vs.live)return;const t=(Date.now()-vs.startLocal)/1000;$('tm').textContent=(t>0?t:0).toFixed(1)+'초'},100);
+}
+function vsHud(m){
+  const mine=m.score[m.slot],opp=m.score[1-m.slot];
+  $('fd').textContent='나 '+mine;$('ms').textContent='상대 '+opp;
+  const own={};m.claimed.forEach(c=>own[c.i]=c.by);
+  $('dots').innerHTML=Array.from({length:m.cfg.n},(_,i)=>'<i class="'+(i in own?(own[i]===m.slot?'on':'opp'):'')+'"></i>').join('');
+}
+function vsApply(m){
+  m.claimed.forEach(c=>{
+    if(found.has(c.i))return;found.add(c.i);
+    const mineHit=c.by===m.slot;
+    mark(L.diffs[c.i],'pop',mineHit?'var(--accent-d)':'var(--red-d)');
+    if(vs.live){if(mineHit){snd('hit');buzz(15)}else snd('opp')}
+  });
+  vsHud(m);
+}
+function vsTap(e,id){
+  if(!vs.live||Date.now()<vs.startLocal||Date.now()<vs.lockUntil)return;
+  const svg=$(id).querySelector('svg'),b=svg.getBoundingClientRect();
+  const x=(e.clientX-b.left)/b.width*VW,y=(e.clientY-b.top)/b.height*VH;
+  let hit=-1,near=false;
+  L.diffs.forEach((d,i)=>{if(Math.hypot(x-d.x,y-d.y)<=d.r+8){near=true;if(!found.has(i))hit=i}});
+  if(hit>=0){vsSend({t:'claim',i:hit});return}
+  if(near)return; // 이미 상대가 찾은 곳은 벌점 없음
+  vsSend({t:'miss'});snd('miss');buzz(40);
+  vs.lockUntil=Date.now()+1200;
+  ['pA','pB'].forEach(k=>{const p=$(k);p.classList.add('lock');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')});
+  setTimeout(()=>['pA','pB'].forEach(k=>$(k).classList.remove('lock')),1200);
+}
+function vsFinish(m,key){
+  if(vs.live){vs.live=false;ended=true;clearInterval(timer);
+    const t=Math.max(0,(Date.now()-vs.startLocal)/1000);$('tm').textContent=t.toFixed(1)+'초'}
+  const draw=m.winner===-1,win=m.winner===m.slot;
+  const render=()=>{
+    const m2=vs.st;if(!m2||m2.phase!=='done'||vs.gameKey+''!==key)return;
+    const d=$('done');d.classList.remove('solid');d.hidden=false;d.innerHTML='<div class="box"></div>';const bx=d.firstChild;
+    const add=(txt,cls,fn,dis)=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=txt;b.disabled=!!dis;b.onclick=fn;bx.appendChild(b);return b};
+    const why={forfeit:'상대가 나가서 승부가 났어요',timeout:'시간이 다 됐어요',clinch:'과반을 먼저 찾았어요',all:'모든 곳을 찾았어요'}[m2.reason]||'';
+    const opp=m2.players[1-m2.slot];
+    bx.innerHTML='<div class="big">'+(draw?'🤝':win?'🏆':'😵')+'</div><b>'+(draw?'무승부':win?'승리!':'아쉬워요, 패배')+'</b><div class="res"><span>나 '+m2.score[m2.slot]+'</span><span>:</span><span>'+m2.score[1-m2.slot]+' 상대</span></div><p class="note">'+why+'</p>';
+    const left=!opp||!opp.online;
+    const mineReq=m2.rematch[m2.slot],oppReq=opp&&m2.rematch[1-m2.slot];
+    if(!left)add(oppReq&&!mineReq?'⚔️ 재대결 수락':mineReq?'상대를 기다리는 중...':'⚔️ 한 판 더','primary',()=>vsSend({t:'rematch'}),mineReq);
+    else{const p=document.createElement('p');p.className='note';p.textContent='상대가 방을 나갔어요.';bx.appendChild(p)}
+    add('방 나가기','',()=>vsLeaveToEntry(''));
+  };
+  if(vs.resultKey!==key){vs.resultKey=key;snd(draw?'hit':win?'win':'lose');setTimeout(render,550)}
+  else render();
+}
+function vsExitAsk(){
+  if(!(vs.st&&vs.st.phase==='playing')){vsLeaveToEntry('');return}
+  const d=$('done');d.classList.remove('solid');d.hidden=false;d.innerHTML='<div class="box"><div class="big">🏳️</div><b>대결에서 나갈까요?</b><p class="note">나가면 기권패로 처리돼요.</p></div>';
+  const bx=d.firstChild;
+  const a=document.createElement('button');a.className='btn primary';a.textContent='계속하기';a.onclick=()=>{d.hidden=true;if(vs.startLocal>Date.now())d.hidden=false};bx.appendChild(a);
+  const b=document.createElement('button');b.className='btn';b.textContent='나가기';b.onclick=()=>vsLeaveToEntry('');bx.appendChild(b);
+}
+$('hVs').onclick=()=>{setMode('vs')};
+$('vBack').onclick=()=>setMode('home');
+$('vCreate').onclick=()=>vsOpen(newCode(),true);
+$('vJoin').onclick=()=>{const c=cleanCode($('vcode').value);if(c.length!==4){vsMsg('방 코드는 4자리예요.');return}vsOpen(c,false)};
+$('vcode').addEventListener('input',()=>{$('vcode').value=cleanCode($('vcode').value)});
+$('vLeave').onclick=()=>vsLeaveToEntry('');
+$('vStart').onclick=()=>vsSend({t:'start'});
+$('vlv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)vsSend({t:'cfg',n:+b.dataset.n})});
+$('vtheme').onchange=()=>vsSend({t:'cfg',theme:+$('vtheme').value});
+$('vcopy').onclick=async()=>{
+  const u=location.origin&&location.origin!=='null'?location.origin+location.pathname:'';
+  const link=u+'?room='+vs.code;const b=$('vcopy');
+  try{await navigator.clipboard.writeText('틀린그림 1대1 대결 하자! 방 코드 '+vs.code+'\n'+link);b.textContent='✅ 복사했어요'}catch(e){b.textContent=link}
+  setTimeout(()=>{b.textContent='🔗 초대 링크 복사'},2500);
+};
+function vsEnter(prefill){
+  $('vnick').value=nick();vsView('entry');vsMsg('');
+  if(prefill)$('vcode').value=cleanCode(prefill);
+  if(!LIVE)vsMsg('이 미리보기에서는 대결 서버가 연결되지 않아요. 배포한 사이트에서 써 주세요.');
+}
+
+function homeInfo(){}
 function setMode(m){
   mode=m;[...$('tabs').children].forEach(x=>x.classList.toggle('sel',x.dataset.m===m));
   clearInterval(timer);dActive=null;
-  if(m==='daily'){$('freeCtl').hidden=true;$('gameCard').hidden=true;$('dailyCard').hidden=false;renderDaily()}
+  if(vs.on||!$('vsCard').hidden){vsClose();vs.on=false}
+  $('vsCard').hidden=m!=='vs';
+  $('home').hidden=m!=='home';$('tabs').hidden=m==='home'||m==='vs';document.body.classList.remove('playing','dl','vs');$('done').hidden=true;$('done').classList.remove('solid');
+  if(m==='vs'){$('freeCtl').hidden=true;$('gameCard').hidden=true;$('dailyCard').hidden=true;vsEnter();window.scrollTo({top:0})}
+  else if(m==='home'){$('freeCtl').hidden=true;$('gameCard').hidden=true;$('dailyCard').hidden=true;homeInfo();window.scrollTo({top:0})}
+  else if(m==='daily'){$('freeCtl').hidden=true;$('gameCard').hidden=true;$('dailyCard').hidden=false;renderDaily()}
   else{
-    $('dailyCard').hidden=true;$('freeCtl').hidden=false;$('gameCard').hidden=false;
-    $('dback').hidden=true;$('gbanner').hidden=true;$('share').parentNode.hidden=false;
-    ti=+$('theme').value;start(parseInt($('code').value,10)||1+Math.floor(Math.random()*99999));
+    $('dailyCard').hidden=true;$('freeCtl').hidden=false;$('gameCard').hidden=true;window.scrollTo({top:0});
   }
 }
+$('hFree').onclick=()=>setMode('free');$('hDaily').onclick=()=>setMode('daily');
+document.querySelector('.hero .logo').onclick=()=>setMode('home');
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 
 (function(){
@@ -465,8 +728,9 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
   if(q.c){
     if(q.n&&[3,5,7].includes(+q.n)){nDiff=+q.n;[...$('lv').children].forEach(x=>x.classList.toggle('sel',+x.dataset.n===nDiff))}
     if(q.t!==undefined&&+q.t>=-1&&+q.t<5){ti=+q.t;$('theme').value=String(ti)}
-    $('code').value=parseInt(q.c,10)||1;setMode('free');
-  }else setMode('free');
+    $('code').value=parseInt(q.c,10)||1;setMode('free');beginFree(parseInt(q.c,10)||1);
+  }else if(q.room){setMode('vs');vsEnter(q.room);if(nick()&&LIVE&&cleanCode(q.room).length===4)vsOpen(cleanCode(q.room),false)}
+  else setMode('home');
 })();
 })();
 </script>
