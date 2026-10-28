@@ -16,7 +16,7 @@
 :root[data-theme="dark"]{--bg:#0e1a29;--bg2:#15243a;--card:#172a40;--fg:#eaf3fb;--mute:#8da3b8;--line:#28425e;--soft:#102236;--accent:#2fd9a1;--accent-d:#179a72;--accent-fg:#052a1e;--blue:#5fb4ff;--blue-d:#2f7fc9;--red:#ff7a74;--red-d:#d24d4d;--yellow:#ffd25e;--yellow-d:#c99400;--warn:#ff7a74;--ring:#ff6b86;--shadow:#0a1522;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{background:var(--bg);background-image:linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;color:var(--fg);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-size:15px;line-height:1.5;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));padding-block:14px 56px}
+body{background:var(--bg);background-image:linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;color:var(--fg);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-size:15px;line-height:1.5;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));padding-block:14px 92px}
 .wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .hero{display:flex;align-items:center;gap:12px}
 .logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,var(--blue),var(--accent));display:flex;align-items:center;justify-content:center;font-size:25px;box-shadow:0 4px 0 var(--shadow);flex:none}
@@ -74,15 +74,35 @@ details.opts[open]{display:flex;flex-direction:column;gap:10px}
 .done{position:fixed;inset:0;z-index:50;background:rgba(10,20,35,.6);display:flex;align-items:center;justify-content:center;padding:16px}
 .done .box{background:var(--card);border:3px solid var(--line);border-radius:26px;padding:24px 20px 20px;width:100%;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 0 var(--shadow),0 18px 50px rgba(0,0,0,.35);animation:pop .28s cubic-bezier(.2,1.4,.5,1)}
 .done .big{font-size:52px;line-height:1;animation:bounce .8s ease-in-out infinite}
-.done b{font-family:var(--head);font-weight:400;font-size:26px}
+.done b{font-family:var(--head);font-weight:400;font-size:25px;text-wrap:balance;line-height:1.25}
 .done p{margin:0}
 .done .res{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .done .res span{font-family:var(--head);font-size:18px;background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:4px 12px}
 @keyframes pop{from{transform:scale(.8);opacity:0}}
 @keyframes bounce{50%{transform:translateY(-8px)}}
 .logo{cursor:pointer}
-.tabs .btn[data-m=home]{flex:0 0 54px;padding-left:0;padding-right:0}
-body.playing .hero,body.playing #tabs{display:none}
+body.playing .hero{display:none}
+.cf{position:fixed;top:-14px;width:9px;height:14px;border-radius:2px;z-index:60;pointer-events:none;animation:fall 2s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(600deg)}}
+.luckpill{font-family:var(--head);font-size:16px;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:6px 12px;cursor:pointer;flex:none;white-space:nowrap}
+.luckpill.pulse{animation:bounce .6s ease-in-out 2}
+#ready .rbox{background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:22px;padding:14px 20px;text-align:center;display:flex;flex-direction:column;gap:2px;align-items:center}
+#ready .rbox .lk{font-size:42px;line-height:1.1}
+#ready .rbox b{font-family:var(--head);font-weight:400;font-size:21px}
+#ready .rbox .note{margin:0}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:2px solid var(--line);display:flex;justify-content:center;padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
+.nav .in{display:flex;gap:4px;width:100%;max-width:520px}
+.nav button{flex:1;appearance:none;border:0;background:transparent;color:var(--mute);font-family:var(--head);font-size:12.5px;padding:6px 2px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:0}
+.nav button span{font-size:22px;line-height:1.1}
+.nav button.on{color:var(--accent-d);background:var(--soft)}
+body.playing .nav{display:none}
+#panes{display:flex;flex-direction:column;gap:8px;align-items:center;position:relative}
+.pane.blur{filter:blur(14px)}
+#ready{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:10px}
+#ready .seg{width:100%}
+body.rdy .gtop,body.rdy #dots,body.rdy #gameCard>.row,body.rdy #gbanner,body.rdy #gameCard>.note{display:none}
+body.rdy{--ov:250px}
+#ghome{display:none}
 body.playing{padding-block:10px}
 body.dl{--ov:246px}
 #gameCard{padding:10px;gap:8px}
@@ -116,21 +136,8 @@ body.vs #fd::before{content:'🟢 '}body.vs #ms::before{content:'🔴 '}
 <div class="wrap">
   <div class="hero">
     <div class="logo">🔍</div>
-    <div><h1>틀린그림</h1><p class="sub">매일 3문제 · 친구와 기록 대결</p></div>
-    <button class="icon" id="bgm" aria-label="배경음악 켜기/끄기">🎵</button>
-    <button class="icon" id="snd" aria-label="효과음 켜기/끄기">🔊</button>
-  </div>
-
-  <div class="card" id="home" hidden>
-    <button class="btn mbtn" id="hFree">🎮 자유 플레이</button>
-    <button class="btn mbtn" id="hDaily">🇰🇷 전국 랭킹전</button>
-    <button class="btn mbtn" id="hVs">⚔️ 1대1 대결</button>
-  </div>
-
-  <div class="row tabs" id="tabs" hidden>
-    <button class="btn" data-m="home" aria-label="홈">🏠</button>
-    <button class="btn sel" data-m="free">🎲 자유 플레이</button>
-    <button class="btn" data-m="daily">🇰🇷 전국 랭킹전</button>
+    <div><h1>틀린그림</h1><p class="sub">틀린 곳 7개를 찾아 행운을 모아요 🍀</p></div>
+    <div class="luckpill" id="luck" role="button" aria-label="내 행운">🍀 0</div>
   </div>
 
   <div class="card" id="dailyCard" hidden>
@@ -159,7 +166,6 @@ body.vs #fd::before{content:'🟢 '}body.vs #ms::before{content:'🔴 '}
       <button class="btn primary big" id="vCreate">방 만들기</button>
       <div class="row"><input id="vcode" type="text" maxlength="4" placeholder="방 코드 4자리" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="vJoin">입장</button></div>
       <p class="note" id="vmsg"></p>
-      <button class="btn" id="vBack">← 홈</button>
     </div>
     <div id="vsLobby" hidden>
       <b>방 코드</b>
@@ -167,11 +173,7 @@ body.vs #fd::before{content:'🟢 '}body.vs #ms::before{content:'🔴 '}
       <button class="btn" id="vcopy">🔗 초대 링크 복사</button>
       <div id="vplayers" style="display:flex;flex-direction:column;gap:8px"></div>
       <div id="vcfgHost" style="display:flex;flex-direction:column;gap:10px">
-        <div class="row seg" id="vlv">
-          <button class="btn" data-n="3">🌱 3곳</button>
-          <button class="btn sel" data-n="5">🔥 5곳</button>
-          <button class="btn" data-n="7">💎 7곳</button>
-        </div>
+        <p class="note">🍀 행운 7개 · 4개를 먼저 찾는 사람이 이겨요</p>
         <div class="row"><label>배경</label><select id="vtheme"><option value="-1">랜덤</option><option value="0">정원</option><option value="1">바다</option><option value="2">겨울 마을</option><option value="3">우주</option><option value="4">간식 테이블</option></select></div>
       </div>
       <p class="note" id="vcfgGuest" hidden></p>
@@ -181,18 +183,17 @@ body.vs #fd::before{content:'🟢 '}body.vs #ms::before{content:'🔴 '}
     </div>
   </div>
 
-  <div class="card" id="freeCtl" hidden>
-    <b>🎮 자유 플레이</b>
-    <div class="row seg" id="lv">
-      <button class="btn" data-n="3">🌱 쉬움 3곳</button>
-      <button class="btn sel" data-n="5">🔥 보통 5곳</button>
-      <button class="btn" data-n="7">💎 어려움 7곳</button>
-    </div>
+  <div class="card" id="setCard" hidden>
+    <b>⚙️ 설정</b>
+    <div class="drow"><div><b id="lktxt">🍀 내 행운 0개</b><div class="note" id="lksub"></div></div></div>
+    <div class="dots" id="lkdots"></div>
+    <p class="note">🍀 자유 플레이에서 7개를 다 찾으면 행운 +1이고, <b>7% 확률로 "럭키 세븐" +7</b>이 터져요. 30판 연속으로 안 나오면 다음 판은 꼭 나와요. 하루 첫 완성은 +1 보너스예요. 랭킹전·대결은 확률 없이 +1이에요.</p>
+    <button class="btn" id="snd">🔊 효과음 켜짐</button>
+    <button class="btn" id="bgm">🎵 배경음악 켜짐</button>
     <div class="row">
-      <label>배경</label>
+      <label>자유 플레이 배경</label>
       <select id="theme"><option value="-1">랜덤</option><option value="0">정원</option><option value="1">바다</option><option value="2">겨울 마을</option><option value="3">우주</option><option value="4">간식 테이블</option></select>
     </div>
-    <button class="btn primary big" id="next">▶ 시작</button>
     <details class="opts">
       <summary>🔢 문제 코드로 시작 (친구와 같은 문제)</summary>
       <div class="row">
@@ -208,8 +209,14 @@ body.vs #fd::before{content:'🟢 '}body.vs #ms::before{content:'🔴 '}
     <div class="banner" id="gbanner" hidden></div>
     <div class="dots" id="dots"></div>
     <p class="note" id="best"></p>
-    <div class="pane" id="pA"></div>
-    <div class="pane" id="pB"></div>
+    <div id="panes">
+      <div class="pane" id="pA"></div>
+      <div class="pane" id="pB"></div>
+      <div class="ready" id="ready" hidden>
+        <div class="rbox"><span class="lk">🍀</span><b>행운 7개를 찾아보세요</b><p class="note">위·아래 그림에서 다른 곳 7개를 눌러요</p></div>
+        <button class="btn primary big" id="rgo">▶ 탭해서 시작</button>
+      </div>
+    </div>
     <div class="row"><button class="btn" id="hint">💡 힌트 (+1)</button><button class="btn" id="giveup">포기하고 정답 보기</button></div>
     <div class="row shrow"><button class="btn" id="share">🔗 이 문제 링크 복사</button></div>
     <p class="note" id="shmsg" hidden></p>
@@ -217,6 +224,13 @@ body.vs #fd::before{content:'🟢 '}body.vs #ms::before{content:'🔴 '}
     <p class="note">위·아래 그림에서 다른 곳을 찾아 탭하세요. 어느 쪽을 탭해도 돼요.</p>
   </div>
 </div>
+
+<nav class="nav" id="nav"><div class="in">
+  <button data-m="free" class="on"><span>🎮</span>플레이</button>
+  <button data-m="daily"><span>🇰🇷</span>랭킹전</button>
+  <button data-m="vs"><span>⚔️</span>대결</button>
+  <button data-m="set"><span>⚙️</span>설정</button>
+</div></nav>
 
 <script>
 (function(){
@@ -306,9 +320,9 @@ function render(L,v){
 const API='https://spot-api.yongjunsam1.workers.dev';
 const LIVE='wss://spot-live.yongjunsam1.workers.dev';
 const PEN=3;
-let L=null,found,misses,t0,timer,ended,nDiff=5,ti=-1;
+let curSeed=1,L=null,found,misses,t0,timer,ended,nDiff=7,ti=-1;
 let mode='daily',dActive=null,armed=false;
-const NAMES={3:'쉬움 3곳',5:'보통 5곳',7:'어려움 7곳'};
+const NAMES={3:'쉬움 3곳',5:'보통 5곳',7:'어려움 7곳',9:'길게 9곳',11:'아주 길게 11곳'};
 const fmt=x=>(+x).toFixed(1);
 function kst(){return new Date(Date.now()+9*3600*1000).toISOString().slice(0,10)}
 function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)%99999+1}
@@ -329,7 +343,7 @@ function snd(k){
   if(muted)return;
   try{
     AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
-    const seq={hit:[[660,.08],[880,.12]],miss:[[170,.14]],win:[[523,.1],[659,.1],[784,.1],[1046,.26]],lose:[[300,.13],[220,.22]],opp:[[392,.07],[294,.09]]}[k];
+    const seq={hit:[[660,.08],[880,.12]],miss:[[170,.14]],win:[[523,.1],[659,.1],[784,.1],[1046,.26]],lose:[[300,.13],[220,.22]],opp:[[392,.07],[294,.09]],jp:[[784,.09],[988,.09],[1175,.09],[1568,.09],[1175,.09],[1568,.32]]}[k];
     let t=AC.currentTime;
     seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=(k==='miss'||k==='lose')?'square':'triangle';o.frequency.value=f;
       g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
@@ -337,7 +351,7 @@ function snd(k){
   }catch(e){}
 }
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
-function showSnd(){$('snd').textContent=muted?'🔇':'🔊'}
+function showSnd(){$('snd').textContent=muted?'🔇 효과음 꺼짐':'🔊 효과음 켜짐'}
 $('snd').onclick=()=>{muted=!muted;try{localStorage.setItem('spot.mute',muted?'1':'0')}catch(e){}showSnd();if(!muted)snd('hit')};
 showSnd();
 
@@ -412,7 +426,7 @@ function bgmApply(){
   if(!bgm.timer)bgm.timer=setInterval(bgmLoop,80);
 }
 function bgmSet(name){bgm.want=name;bgmApply()}
-function showBgm(){$('bgm').classList.toggle('off',!bgmOn)}
+function showBgm(){$('bgm').textContent=bgmOn?'🎵 배경음악 켜짐':'🎵 배경음악 꺼짐'}
 $('bgm').onclick=()=>{bgmOn=!bgmOn;try{localStorage.setItem('spot.bgm',bgmOn?'1':'0')}catch(e){}showBgm();bgm.unlocked=true;bgmApply()};
 showBgm();
 function bgmUnlock(){if(bgm.unlocked)return;bgm.unlocked=true;acx();bgmApply()}
@@ -420,13 +434,46 @@ document.addEventListener('pointerdown',bgmUnlock);document.addEventListener('ke
 document.addEventListener('visibilitychange',()=>{if(!bgm.unlocked)return;if(document.hidden){bgmApply()}else{bgm.cur='';bgmApply()}});
 
 /* ----- 게임 공통 ----- */
-function start(seed){
-  seed=Math.max(1,Math.min(99999,seed|0));$('code').value=seed;
+function luckGet(){try{return Math.max(0,parseInt(localStorage.getItem('spot.luck'),10)||0)}catch(e){return 0}}
+function showLuck(){
+  const v=luckGet(),lv=Math.floor(v/7)+1,p=v%7;
+  $('luck').textContent='🍀 '+v;
+  $('lktxt').textContent='🍀 내 행운 '+v+'개';
+  $('lksub').textContent='행운 레벨 '+lv+' · 다음 레벨까지 '+(7-p)+'개';
+  $('lkdots').innerHTML=Array.from({length:7},(_,i)=>'<i class="'+(i<p?'on':'')+'"></i>').join('');
+}
+function luckAdd(k){
+  const v=luckGet()+k;try{localStorage.setItem('spot.luck',String(v))}catch(e){}
+  showLuck();const el=$('luck');el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');return v;
+}
+$('luck').onclick=()=>setMode('set');
+function confetti(){
+  const cols=['#ff6b6b','#ffc83d','#1fc28b','#4aa8ff','#c77dff'];
+  for(let i=0;i<44;i++){const e=document.createElement('i');e.className='cf';e.style.left=(Math.random()*100)+'vw';e.style.background=cols[i%cols.length];e.style.animationDelay=(Math.random()*.6)+'s';e.style.animationDuration=(1.6+Math.random()*1.2)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3600)}
+}
+function luckRoll(){
+  let pity=0,first=true;
+  try{pity=parseInt(localStorage.getItem('spot.pity'),10)||0;first=localStorage.getItem('spot.fd')!==kst()}catch(e){}
+  const jackpot=pity>=29||Math.random()<0.07;
+  try{localStorage.setItem('spot.pity',jackpot?'0':String(pity+1));if(first)localStorage.setItem('spot.fd',kst())}catch(e){}
+  const gain=(jackpot?7:1)+(first?1:0);
+  return {jackpot,first,gain,tot:luckAdd(gain)};
+}
+function runTimer(){clearInterval(timer);timer=setInterval(()=>{if(!ended)$('tm').textContent=((Date.now()-t0)/1000).toFixed(1)+'초'},200)}
+function setReady(on){document.body.classList.toggle('rdy',on);$('ready').hidden=!on;['pA','pB'].forEach(i=>$(i).classList.toggle('blur',on))}
+function start(seed,hold){
+  seed=Math.max(1,Math.min(99999,seed|0));curSeed=seed;if(!hold)$('code').value=seed;
   L=make(seed,nDiff,ti);showBest();found=new Set();misses=0;ended=false;t0=Date.now();armed=false;
   $('pA').innerHTML=render(L,'A');$('pB').innerHTML=render(L,'B');$('done').hidden=true;upd();
   $('giveup').textContent='포기하고 정답 보기';
-  clearInterval(timer);timer=setInterval(()=>{if(!ended)$('tm').textContent=((Date.now()-t0)/1000).toFixed(1)+'초'},200);
+  if(hold){ended=true;clearInterval(timer);$('tm').textContent='0.0초';setReady(true)}
+  else{setReady(false);runTimer()}
 }
+function releaseReady(){
+  if($('ready').hidden)return;
+  setReady(false);ended=false;t0=Date.now();armed=false;document.body.classList.add('playing');runTimer();
+}
+showLuck();
 function bestKey(){return 'spot.best.'+nDiff}
 function showBest(){let b=null;try{b=localStorage.getItem(bestKey())}catch(e){}$('best').textContent='배경: '+L.theme.name+(b?' · 내 최고 기록('+nDiff+'곳) '+b+'초':'')}
 function upd(){$('fd').textContent=found.size+' / '+L.diffs.length;$('ms').textContent=misses;$('dots').innerHTML=L.diffs.map((_,i)=>'<i class="'+(found.has(i)?'on':'')+'"></i>').join('')}
@@ -460,7 +507,8 @@ function finish(ok){
     const n=dActive.n;
     if(dActive.rank){const rec=dLoad();rec[n]={st:ok?'done':'gave',sec:+secN.toFixed(2),miss:misses};dSave(rec)}
     snd(ok?'win':'lose');
-    bx.innerHTML=(ok?`<div class="big">🎉</div><b>전부 찾았어요!</b><div class="res"><span>⏱ ${sec}초</span><span>💥 ${misses}번</span>${dActive.rank?'<span>🏁 '+fmt(secN+PEN*misses)+'점</span>':''}</div>`:`<div class="big">🫠</div><b>정답을 표시했어요</b><p>${dActive.rank?'포기해서 오늘 등수에서 빠져요':'연습이에요'}</p>`)+(dActive.rank?'':'<p class="note">연습 기록은 등수에 반영되지 않아요</p>');
+    const lk=(ok&&dActive.rank&&n===7)?'<span>🍀 +1 (총 '+luckAdd(1)+')</span>':'';
+    bx.innerHTML=(ok?`<div class="big">${lk?'🍀':'🎉'}</div><b>${lk?'행운 7개를 모두 찾았어요!':'전부 찾았어요!'}</b><div class="res"><span>⏱ ${sec}초</span><span>💥 ${misses}번</span>${dActive.rank?'<span>🏁 '+fmt(secN+PEN*misses)+'점</span>':''}${lk}</div>`:`<div class="big">🫠</div><b>정답을 표시했어요</b><p>${dActive.rank?'포기해서 오늘 등수에서 빠져요':'연습이에요'}</p>`)+(dActive.rank?'':'<p class="note">연습 기록은 등수에 반영되지 않아요</p>');
     const rec=dLoad(),nxt=[3,5,7].find(m=>!rec[m]);
     if(nxt)addBtn('다음 문제 ('+NAMES[nxt]+')','primary',()=>{d.hidden=true;startDaily(nxt)});
     else addBtn('오늘 결과 보기','primary',()=>{d.hidden=true;backToDaily()});
@@ -469,11 +517,12 @@ function finish(ok){
   }
   let nb='';
   if(ok){try{const o=parseFloat(localStorage.getItem(bestKey()));if(!(o<=+sec)){localStorage.setItem(bestKey(),sec);if(o)nb=' 🏆 신기록!'}}catch(e){}}
-  snd(ok?'win':'lose');
-  bx.innerHTML=ok?`<div class="big">🎉</div><b>전부 찾았어요!</b><div class="res"><span>⏱ ${sec}초</span><span>💥 ${misses}번</span></div><p class="note">문제 #${$('code').value}${nb}</p>`:`<div class="big">🫠</div><b>정답을 표시했어요</b><p>다음 문제에 도전해 보세요</p>`;
+  const lr=ok?luckRoll():null;
+  if(lr&&lr.jackpot){snd('jp');buzz(120);confetti()}else snd(ok?'win':'lose');
+  bx.innerHTML=ok?(lr.jackpot?`<div class="big">7️⃣</div><b>럭키 세븐!</b>`:`<div class="big">🍀</div><b>행운 7개를 모두 찾았어요!</b>`)+`<div class="res"><span>⏱ ${sec}초</span><span>💥 ${misses}번</span><span>🍀 +${lr.gain} (총 ${lr.tot})</span></div><p class="note">${lr.jackpot?'7% 확률의 대박이 터졌어요! ':''}${lr.first?'오늘 첫 완성 보너스 +1 포함 · ':''}문제 #${curSeed}${nb}</p>`:`<div class="big">🫠</div><b>행운 ${found.size}개를 찾았어요</b><p>남은 행운은 꼭꼭 숨어 있었어요.<br>정답을 표시했어요</p>`;
   addBtn('다음 문제','primary',()=>start(rnd()));
   addBtn('🔗 친구에게 이 문제 보내기','',function(){shareLink(this)});
-  addBtn('옵션 바꾸기','',()=>{d.hidden=true;backToFree()});
+  addBtn('그만하기','',()=>{d.hidden=true;backToFree()});
   addBtn('닫고 정답 보기','',()=>{d.hidden=true});
 }
 $('hint').onclick=()=>{
@@ -488,26 +537,26 @@ $('giveup').onclick=()=>{
 };
 
 /* ----- 자유 플레이 ----- */
+function enterFree(){
+  nDiff=7;ti=+$('theme').value;$('gameCard').hidden=false;$('gbanner').hidden=true;$('dback').dataset.k='free';
+  document.body.classList.remove('playing','dl','vs');dActive=null;
+  start(rnd(),true);
+}
 function beginFree(seed){
-  ti=+$('theme').value;
-  $('freeCtl').hidden=true;$('gameCard').hidden=false;$('gbanner').hidden=true;
-  $('dback').dataset.k='free';document.body.classList.add('playing');document.body.classList.remove('dl');
+  nDiff=7;ti=+$('theme').value;setReady(false);$('gameCard').hidden=false;$('gbanner').hidden=true;$('dback').dataset.k='free';
+  document.body.classList.add('playing');document.body.classList.remove('dl','vs');dActive=null;
   start(seed);window.scrollTo({top:0});
 }
-function backToFree(){
-  clearInterval(timer);$('done').hidden=true;$('gameCard').hidden=true;$('freeCtl').hidden=false;
-  document.body.classList.remove('playing','dl');window.scrollTo({top:0});
-}
+function backToFree(){clearInterval(timer);$('done').hidden=true;enterFree();window.scrollTo({top:0})}
 const rnd=()=>1+Math.floor(Math.random()*99999);
-$('next').onclick=()=>beginFree(rnd());
-$('go').onclick=()=>beginFree(parseInt($('code').value,10)||1);
+$('go').onclick=()=>{const c=parseInt($('code').value,10)||1;setMode('free');beginFree(c)};
+$('ready').addEventListener('click',e=>{if(e.target.closest('#lv'))return;releaseReady()});
 async function shareLink(btn){
   const u=location.origin&&location.origin!=='null'?location.origin+location.pathname:'';
-  const link=(u||'(배포 주소)')+'?c='+$('code').value+'&n='+nDiff+'&t='+ti;
+  const link=(u||'(배포 주소)')+'?c='+curSeed+'&n='+nDiff+'&t='+ti;
   try{await navigator.clipboard.writeText(link);btn.textContent='✅ 복사했어요'}
   catch(e){btn.textContent=link}
 }
-$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nDiff=+b.dataset.n;[...$('lv').children].forEach(x=>x.classList.toggle('sel',x===b))});
 
 /* ----- 오늘의 문제 ----- */
 function showGame(on){$('gameCard').hidden=!on;$('dailyCard').hidden=on||mode!=='daily';document.body.classList.toggle('playing',on);document.body.classList.toggle('dl',on)}
@@ -528,7 +577,7 @@ function backToDaily(){
   clearInterval(timer);dActive=null;showGame(false);renderDaily();window.scrollTo({top:0});
 }
 $('dback').onclick=()=>{const k=$('dback').dataset.k;if(k==='vs')vsExitAsk();else if(k==='daily')backToDaily();else backToFree()};
-$('ghome').onclick=()=>{if(vs.on&&document.body.classList.contains('vs'))vsExitAsk();else setMode('home')};
+$('ghome').onclick=()=>{if(vs.on&&document.body.classList.contains('vs'))vsExitAsk();else setMode('free')};
 $('dlist').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b)startDaily(+b.dataset.n)});
 $('nsave').onclick=()=>{
   const v=$('dnick').value.replace(/[<>&"'`]/g,'').trim().slice(0,10);
@@ -634,7 +683,7 @@ function vsOpen(code,create){
   const nk=$('vnick').value.replace(/[<>&"'`]/g,'').trim().slice(0,10);
   if(!nk){vsMsg('닉네임을 입력해 주세요.');$('vnick').focus();return}
   try{localStorage.setItem('spot.nick',nk)}catch(e){}
-  vsClose();vs.closing=false;vs.on=true;vs.code=code;vs.created=create;vs.retry=0;vsMsg('연결 중...');
+  vsClose();vs.closing=false;vs.on=true;vs.code=code;vs.created=create;vs.retry=0;vs.cfgSent=false;vsMsg('연결 중...');
   vsConnect(create);
 }
 function vsConnect(create){
@@ -680,7 +729,7 @@ function renderLobby(m){
   const box=$('vplayers');box.innerHTML=rows;
   [...box.querySelectorAll('.nm')].forEach((el,k)=>{const ps=m.players.filter(Boolean);el.textContent=ps[k]?ps[k].nick:''});
   $('vcfgHost').hidden=!host;$('vcfgGuest').hidden=host;
-  [...$('vlv').children].forEach(b=>b.classList.toggle('sel',+b.dataset.n===m.cfg.n));
+  if(host&&m.cfg.n!==7&&!vs.cfgSent){vs.cfgSent=true;vsSend({t:'cfg',n:7})}
   if(document.activeElement!==$('vtheme'))$('vtheme').value=String(m.cfg.theme);
   $('vcfgGuest').textContent='설정: '+NAMES[m.cfg.n]+' · 배경 '+($('vtheme').options[[-1,0,1,2,3,4].indexOf(m.cfg.theme)]||{}).textContent;
   const both=m.players[0]&&m.players[1]&&m.players[0].online&&m.players[1].online;
@@ -692,12 +741,12 @@ function vsBegin(m){
   nDiff=m.cfg.n;ti=m.cfg.theme;
   L=make(m.seed,nDiff,ti);found=new Set();misses=0;ended=false;vs.live=true;vs.lockUntil=0;
   $('pA').innerHTML=render(L,'A');$('pB').innerHTML=render(L,'B');
-  $('vsCard').hidden=true;$('freeCtl').hidden=true;$('dailyCard').hidden=true;$('home').hidden=true;$('tabs').hidden=true;
+  $('vsCard').hidden=true;$('dailyCard').hidden=true;$('setCard').hidden=true;setReady(false);
   $('gameCard').hidden=false;$('done').hidden=true;$('done').classList.remove('solid');
   document.body.classList.add('playing','vs');document.body.classList.remove('dl');
   $('dback').dataset.k='vs';
   const opp=m.players[1-m.slot];
-  const gb=$('gbanner');gb.hidden=false;gb.textContent='⚔️ '+(opp?opp.nick:'상대')+' · '+NAMES[m.cfg.n]+' · 먼저 과반을 찾으면 승리';
+  const gb=$('gbanner');gb.hidden=false;gb.textContent='⚔️ '+(opp?opp.nick:'상대')+' · 행운 '+m.cfg.n+'개 · 먼저 '+(Math.floor(m.cfg.n/2)+1)+'개 찾으면 승리';
   vs.startLocal=m.startAt-vs.offset;vsHud(m);
   window.scrollTo({top:0});
   const d=$('done');
@@ -749,6 +798,8 @@ function vsFinish(m,key){
     const why={forfeit:'상대가 나가서 승부가 났어요',timeout:'시간이 다 됐어요',clinch:'과반을 먼저 찾았어요',all:'모든 곳을 찾았어요'}[m2.reason]||'';
     const opp=m2.players[1-m2.slot];
     bx.innerHTML='<div class="big">'+(draw?'🤝':win?'🏆':'😵')+'</div><b>'+(draw?'무승부':win?'승리!':'아쉬워요, 패배')+'</b><div class="res"><span>나 '+m2.score[m2.slot]+'</span><span>:</span><span>'+m2.score[1-m2.slot]+' 상대</span></div><p class="note">'+why+'</p>';
+    if(win&&vs.luckKey!==key){vs.luckKey=key;vs.luckTot=luckAdd(1)}
+    if(win&&vs.luckTot){const rs=bx.querySelector('.res');if(rs){const sp=document.createElement('span');sp.textContent='🍀 +1 (총 '+vs.luckTot+')';rs.appendChild(sp)}}
     const left=!opp||!opp.online;
     const mineReq=m2.rematch[m2.slot],oppReq=opp&&m2.rematch[1-m2.slot];
     if(!left)add(oppReq&&!mineReq?'⚔️ 재대결 수락':mineReq?'상대를 기다리는 중...':'⚔️ 한 판 더','primary',()=>vsSend({t:'rematch'}),mineReq);
@@ -765,14 +816,11 @@ function vsExitAsk(){
   const a=document.createElement('button');a.className='btn primary';a.textContent='계속하기';a.onclick=()=>{d.hidden=true;if(vs.startLocal>Date.now())d.hidden=false};bx.appendChild(a);
   const b=document.createElement('button');b.className='btn';b.textContent='나가기';b.onclick=()=>vsLeaveToEntry('');bx.appendChild(b);
 }
-$('hVs').onclick=()=>{setMode('vs')};
-$('vBack').onclick=()=>setMode('home');
 $('vCreate').onclick=()=>vsOpen(newCode(),true);
 $('vJoin').onclick=()=>{const c=cleanCode($('vcode').value);if(c.length!==4){vsMsg('방 코드는 4자리예요.');return}vsOpen(c,false)};
 $('vcode').addEventListener('input',()=>{$('vcode').value=cleanCode($('vcode').value)});
 $('vLeave').onclick=()=>vsLeaveToEntry('');
 $('vStart').onclick=()=>vsSend({t:'start'});
-$('vlv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)vsSend({t:'cfg',n:+b.dataset.n})});
 $('vtheme').onchange=()=>vsSend({t:'cfg',theme:+$('vtheme').value});
 $('vcopy').onclick=async()=>{
   const u=location.origin&&location.origin!=='null'?location.origin+location.pathname:'';
@@ -786,32 +834,30 @@ function vsEnter(prefill){
   if(!LIVE)vsMsg('이 미리보기에서는 대결 서버가 연결되지 않아요. 배포한 사이트에서 써 주세요.');
 }
 
-function homeInfo(){}
 function setMode(m){
-  mode=m;[...$('tabs').children].forEach(x=>x.classList.toggle('sel',x.dataset.m===m));
+  if(m==='home')m='free';
+  mode=m;[...$('nav').querySelectorAll('button')].forEach(x=>x.classList.toggle('on',x.dataset.m===m));
   clearInterval(timer);dActive=null;
   if(vs.on||!$('vsCard').hidden){vsClose();vs.on=false}
-  $('vsCard').hidden=m!=='vs';
-  $('home').hidden=m!=='home';$('tabs').hidden=m==='home'||m==='vs';document.body.classList.remove('playing','dl','vs');$('done').hidden=true;$('done').classList.remove('solid');bgmSet(m==='daily'?'race':'chill');
-  if(m==='vs'){$('freeCtl').hidden=true;$('gameCard').hidden=true;$('dailyCard').hidden=true;vsEnter();window.scrollTo({top:0})}
-  else if(m==='home'){$('freeCtl').hidden=true;$('gameCard').hidden=true;$('dailyCard').hidden=true;homeInfo();window.scrollTo({top:0})}
-  else if(m==='daily'){$('freeCtl').hidden=true;$('gameCard').hidden=true;$('dailyCard').hidden=false;renderDaily()}
-  else{
-    $('dailyCard').hidden=true;$('freeCtl').hidden=false;$('gameCard').hidden=true;window.scrollTo({top:0});
-  }
+  $('vsCard').hidden=m!=='vs';$('dailyCard').hidden=m!=='daily';$('setCard').hidden=m!=='set';
+  document.body.classList.remove('playing','dl','vs');$('done').hidden=true;$('done').classList.remove('solid');
+  bgmSet(m==='daily'?'race':'chill');
+  setReady(false);$('gameCard').hidden=true;
+  if(m==='vs')vsEnter();
+  else if(m==='daily')renderDaily();
+  else if(m==='free')enterFree();
+  window.scrollTo({top:0});
 }
-$('hFree').onclick=()=>setMode('free');$('hDaily').onclick=()=>setMode('daily');
-document.querySelector('.hero .logo').onclick=()=>setMode('home');
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+document.querySelector('.hero .logo').onclick=()=>setMode('free');
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 
 (function(){
   let q={};try{new URLSearchParams(location.search).forEach((v,k)=>q[k]=v)}catch(e){}
   if(q.c){
-    if(q.n&&[3,5,7].includes(+q.n)){nDiff=+q.n;[...$('lv').children].forEach(x=>x.classList.toggle('sel',+x.dataset.n===nDiff))}
     if(q.t!==undefined&&+q.t>=-1&&+q.t<5){ti=+q.t;$('theme').value=String(ti)}
     $('code').value=parseInt(q.c,10)||1;setMode('free');beginFree(parseInt(q.c,10)||1);
   }else if(q.room){setMode('vs');vsEnter(q.room);if(nick()&&LIVE&&cleanCode(q.room).length===4)vsOpen(cleanCode(q.room),false)}
-  else setMode('home');
+  else setMode('free');
 })();
 })();
 </script>
