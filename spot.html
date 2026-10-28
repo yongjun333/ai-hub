@@ -84,8 +84,6 @@ details.opts[open]{display:flex;flex-direction:column;gap:10px}
 body.playing .hero{display:none}
 .cf{position:fixed;top:-14px;width:9px;height:14px;border-radius:2px;z-index:60;pointer-events:none;animation:fall 2s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(600deg)}}
-.luckpill{font-family:var(--head);font-size:16px;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:6px 12px;cursor:pointer;flex:none;white-space:nowrap}
-.luckpill.pulse{animation:bounce .6s ease-in-out 2}
 #ready .rbox{background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:22px;padding:14px 20px;text-align:center;display:flex;flex-direction:column;gap:2px;align-items:center}
 #ready .rbox .lk{font-size:42px;line-height:1.1}
 #ready .rbox b{font-family:var(--head);font-weight:400;font-size:21px}
@@ -96,6 +94,14 @@ body.playing .hero{display:none}
 .nav button span{font-size:22px;line-height:1.1}
 .nav button.on{color:var(--accent-d);background:var(--soft)}
 body.playing .nav{display:none}
+.sbar{position:relative;height:22px;border-radius:12px;background:var(--soft);border:2px solid var(--line);overflow:hidden;margin:6px 0}
+.sbar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--accent);transition:width .1s linear,background .2s}
+.sbar.low i{background:#ff6b6b}
+.sbar b{position:relative;display:block;text-align:center;font-family:var(--head);font-size:12px;line-height:18px;color:var(--ink,#222)}
+.stoast{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:6;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:6px 14px;font-family:var(--head);font-size:15px;white-space:nowrap;pointer-events:none}
+.stoast.in{animation:sp .35s}
+.sbar.pulse{animation:sp .35s}
+@keyframes sp{50%{transform:scale(1.04)}}
 #panes{display:flex;flex-direction:column;gap:8px;align-items:center;position:relative}
 .pane.blur{filter:blur(14px)}
 #ready{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:10px}
@@ -136,8 +142,7 @@ body.vs #fd::before{content:'🟢 '}body.vs #ms::before{content:'🔴 '}
 <div class="wrap">
   <div class="hero">
     <div class="logo">🔍</div>
-    <div><h1>틀린그림</h1><p class="sub">틀린 곳 7개를 찾아 행운을 모아요 🍀</p></div>
-    <div class="luckpill" id="luck" role="button" aria-label="내 행운">🍀 0</div>
+    <div><h1>틀린그림</h1><p class="sub">위·아래 그림에서 다른 곳을 찾아요</p></div>
   </div>
 
   <div class="card" id="dailyCard" hidden>
@@ -148,7 +153,8 @@ body.vs #fd::before{content:'🟢 '}body.vs #ms::before{content:'🔴 '}
       <button class="btn" id="nsave">저장</button>
     </div>
     <div class="same"><span>👥</span><span><b>전국 모두가 오늘 같은 문제를 풀어요.</b> 같은 그림으로 누가 더 빠른지 겨뤄요.</span></div>
-    <p class="note" id="dmsg">3문제를 모두 풀면 합계 시간으로 등수가 매겨져요. 실수(힌트 포함) 1번마다 +3초예요.</p>
+    <p class="note" id="dmsg">5곳짜리 3판을 모두 풀면 합계 시간으로 등수가 매겨져요. 실수(힌트 포함) 1번마다 +3초예요.</p>
+    <button class="btn primary big" id="dgo">🏆 오늘의 랭킹전 도전</button>
     <div id="dlist" style="display:flex;flex-direction:column;gap:8px"></div>
     <p class="sum" id="dsum" hidden></p>
     <div class="row"><button class="btn primary" id="dshare" hidden>📋 결과 복사해서 자랑하기</button></div>
@@ -173,7 +179,7 @@ body.vs #fd::before{content:'🟢 '}body.vs #ms::before{content:'🔴 '}
       <button class="btn" id="vcopy">🔗 초대 링크 복사</button>
       <div id="vplayers" style="display:flex;flex-direction:column;gap:8px"></div>
       <div id="vcfgHost" style="display:flex;flex-direction:column;gap:10px">
-        <p class="note">🍀 행운 7개 · 4개를 먼저 찾는 사람이 이겨요</p>
+        <p class="note">🎯 10곳 중 6곳을 먼저 찾는 사람이 이겨요</p>
         <div class="row"><label>배경</label><select id="vtheme"><option value="-1">랜덤</option><option value="0">정원</option><option value="1">바다</option><option value="2">겨울 마을</option><option value="3">우주</option><option value="4">간식 테이블</option></select></div>
       </div>
       <p class="note" id="vcfgGuest" hidden></p>
@@ -185,9 +191,8 @@ body.vs #fd::before{content:'🟢 '}body.vs #ms::before{content:'🔴 '}
 
   <div class="card" id="setCard" hidden>
     <b>⚙️ 설정</b>
-    <div class="drow"><div><b id="lktxt">🍀 내 행운 0개</b><div class="note" id="lksub"></div></div></div>
-    <div class="dots" id="lkdots"></div>
-    <p class="note">🍀 자유 플레이에서 7개를 다 찾으면 행운 +1이고, <b>7% 확률로 "럭키 세븐" +7</b>이 터져요. 30판 연속으로 안 나오면 다음 판은 꼭 나와요. 하루 첫 완성은 +1 보너스예요. 랭킹전·대결은 확률 없이 +1이에요.</p>
+    <b>⏱️ 서바이벌 보상 확률</b>
+    <p class="note">판을 클리어할 때마다 한 번 뽑아요. 꽝이어도 기본 +3초는 받아요.<br>꽝 66% · ⏱️ 시간 +5초 20% · 💡 무료 힌트 8% · 🛡️ 부활권 4% · 🌟 시간 가득 2%<br>보상은 플레이로만 얻고 돈으로 살 수 없어요.</p>
     <button class="btn" id="snd">🔊 효과음 켜짐</button>
     <button class="btn" id="bgm">🎵 배경음악 켜짐</button>
     <div class="row">
@@ -206,14 +211,16 @@ body.vs #fd::before{content:'🟢 '}body.vs #ms::before{content:'🔴 '}
   <div class="card" id="gameCard" hidden>
     <div class="gtop"><button class="btn sq" id="dback" aria-label="뒤로">←</button><button class="btn sq" id="ghome" aria-label="홈">🏠</button>
       <div class="stat"><span id="tm">0.0초</span><span id="fd">0 / 0</span><span id="ms">0</span></div></div>
+    <div class="sbar" id="sbar" hidden><i id="sfill"></i><b id="sround"></b></div>
     <div class="banner" id="gbanner" hidden></div>
     <div class="dots" id="dots"></div>
     <p class="note" id="best"></p>
     <div id="panes">
       <div class="pane" id="pA"></div>
       <div class="pane" id="pB"></div>
+      <div class="stoast" id="stoast" hidden></div>
       <div class="ready" id="ready" hidden>
-        <div class="rbox"><span class="lk">🍀</span><b>행운 7개를 찾아보세요</b><p class="note">위·아래 그림에서 다른 곳 7개를 눌러요</p></div>
+        <div class="rbox"><span class="lk" id="rlk">🎯</span><b id="rtitle">틀린 곳 5개를 찾아보세요</b><p class="note" id="rsub">위·아래 그림에서 다른 곳 5개를 눌러요</p></div>
         <button class="btn primary big" id="rgo">▶ 탭해서 시작</button>
       </div>
     </div>
@@ -227,6 +234,7 @@ body.vs #fd::before{content:'🟢 '}body.vs #ms::before{content:'🔴 '}
 
 <nav class="nav" id="nav"><div class="in">
   <button data-m="free" class="on"><span>🎮</span>플레이</button>
+  <button data-m="surv"><span>⏱️</span>서바이벌</button>
   <button data-m="daily"><span>🇰🇷</span>랭킹전</button>
   <button data-m="vs"><span>⚔️</span>대결</button>
   <button data-m="set"><span>⚙️</span>설정</button>
@@ -320,13 +328,16 @@ function render(L,v){
 const API='https://spot-api.yongjunsam1.workers.dev';
 const LIVE='wss://spot-live.yongjunsam1.workers.dev';
 const PEN=3;
+const surv={on:false,t:0,max:20,round:1,total:0,last:0,hint:0,rev:0};
 let curSeed=1,L=null,found,misses,t0,timer,ended,nDiff=7,ti=-1;
 let mode='daily',dActive=null,armed=false;
-const NAMES={3:'쉬움 3곳',5:'보통 5곳',7:'어려움 7곳',9:'길게 9곳',11:'아주 길게 11곳'};
+const NAMES={3:'3곳',5:'5곳',7:'7곳',9:'9곳',10:'10곳',11:'11곳'};
 const fmt=x=>(+x).toFixed(1);
 function kst(){return new Date(Date.now()+9*3600*1000).toISOString().slice(0,10)}
 function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)%99999+1}
-const dKey=()=>'spot.daily.'+kst();
+const dKey=()=>'spot.daily2.'+kst();
+const RN={1:'첫 번째 판',2:'두 번째 판',3:'세 번째 판'};
+const WIRE=[3,5,7]; // 서버 슬롯 번호(1~3판 → 3/5/7 칸)
 function dLoad(){try{return JSON.parse(localStorage.getItem(dKey())||'{}')}catch(e){return {}}}
 function dSave(o){try{localStorage.setItem(dKey(),JSON.stringify(o))}catch(e){}}
 function nick(){try{return localStorage.getItem('spot.nick')||''}catch(e){return ''}}
@@ -434,32 +445,11 @@ document.addEventListener('pointerdown',bgmUnlock);document.addEventListener('ke
 document.addEventListener('visibilitychange',()=>{if(!bgm.unlocked)return;if(document.hidden){bgmApply()}else{bgm.cur='';bgmApply()}});
 
 /* ----- 게임 공통 ----- */
-function luckGet(){try{return Math.max(0,parseInt(localStorage.getItem('spot.luck'),10)||0)}catch(e){return 0}}
-function showLuck(){
-  const v=luckGet(),lv=Math.floor(v/7)+1,p=v%7;
-  $('luck').textContent='🍀 '+v;
-  $('lktxt').textContent='🍀 내 행운 '+v+'개';
-  $('lksub').textContent='행운 레벨 '+lv+' · 다음 레벨까지 '+(7-p)+'개';
-  $('lkdots').innerHTML=Array.from({length:7},(_,i)=>'<i class="'+(i<p?'on':'')+'"></i>').join('');
-}
-function luckAdd(k){
-  const v=luckGet()+k;try{localStorage.setItem('spot.luck',String(v))}catch(e){}
-  showLuck();const el=$('luck');el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');return v;
-}
-$('luck').onclick=()=>setMode('set');
 function confetti(){
   const cols=['#ff6b6b','#ffc83d','#1fc28b','#4aa8ff','#c77dff'];
   for(let i=0;i<44;i++){const e=document.createElement('i');e.className='cf';e.style.left=(Math.random()*100)+'vw';e.style.background=cols[i%cols.length];e.style.animationDelay=(Math.random()*.6)+'s';e.style.animationDuration=(1.6+Math.random()*1.2)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3600)}
 }
-function luckRoll(){
-  let pity=0,first=true;
-  try{pity=parseInt(localStorage.getItem('spot.pity'),10)||0;first=localStorage.getItem('spot.fd')!==kst()}catch(e){}
-  const jackpot=pity>=29||Math.random()<0.07;
-  try{localStorage.setItem('spot.pity',jackpot?'0':String(pity+1));if(first)localStorage.setItem('spot.fd',kst())}catch(e){}
-  const gain=(jackpot?7:1)+(first?1:0);
-  return {jackpot,first,gain,tot:luckAdd(gain)};
-}
-function runTimer(){clearInterval(timer);timer=setInterval(()=>{if(!ended)$('tm').textContent=((Date.now()-t0)/1000).toFixed(1)+'초'},200)}
+function runTimer(){clearInterval(timer);if(surv.on){surv.last=Date.now();timer=setInterval(survTick,100);return}timer=setInterval(()=>{if(!ended)$('tm').textContent=((Date.now()-t0)/1000).toFixed(1)+'초'},200)}
 function setReady(on){document.body.classList.toggle('rdy',on);$('ready').hidden=!on;['pA','pB'].forEach(i=>$(i).classList.toggle('blur',on))}
 function start(seed,hold){
   seed=Math.max(1,Math.min(99999,seed|0));curSeed=seed;if(!hold)$('code').value=seed;
@@ -473,9 +463,8 @@ function releaseReady(){
   if($('ready').hidden)return;
   setReady(false);ended=false;t0=Date.now();armed=false;document.body.classList.add('playing');runTimer();
 }
-showLuck();
 function bestKey(){return 'spot.best.'+nDiff}
-function showBest(){let b=null;try{b=localStorage.getItem(bestKey())}catch(e){}$('best').textContent='배경: '+L.theme.name+(b?' · 내 최고 기록('+nDiff+'곳) '+b+'초':'')}
+function showBest(){if(surv.on){let b=0;try{b=parseInt(localStorage.getItem('spot.sbest'),10)||0}catch(e){}$('best').textContent='서바이벌 · 내 최고 '+b+'개';return}let b=null;try{b=localStorage.getItem(bestKey())}catch(e){}$('best').textContent='배경: '+L.theme.name+(b?' · 내 최고 기록('+nDiff+'곳) '+b+'초':'')}
 function upd(){$('fd').textContent=found.size+' / '+L.diffs.length;$('ms').textContent=misses;$('dots').innerHTML=L.diffs.map((_,i)=>'<i class="'+(found.has(i)?'on':'')+'"></i>').join('')}
 function mark(d,cls,color){
   ['pA','pB'].forEach(id=>{
@@ -493,8 +482,8 @@ function tap(e,id){
   const svg=$(id).querySelector('svg'),b=svg.getBoundingClientRect();
   const x=(e.clientX-b.left)/b.width*VW,y=(e.clientY-b.top)/b.height*VH;
   let hit=-1;L.diffs.forEach((d,i)=>{if(!found.has(i)&&Math.hypot(x-d.x,y-d.y)<=d.r+8)hit=i});
-  if(hit>=0){found.add(hit);mark(L.diffs[hit]);upd();persist();snd('hit');buzz(12);if(found.size===L.diffs.length)finish(true)}
-  else{misses++;upd();persist();snd('miss');buzz(40);const p=$(id);p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}
+  if(hit>=0){found.add(hit);mark(L.diffs[hit]);upd();persist();snd('hit');buzz(12);if(surv.on)survHit();if(found.size===L.diffs.length)surv.on?survNext():finish(true)}
+  else{misses++;if(surv.on)survPay(2.5);upd();persist();snd('miss');buzz(40);const p=$(id);p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}
 }
 $('pA').addEventListener('click',e=>tap(e,'pA'));$('pB').addEventListener('click',e=>tap(e,'pB'));
 
@@ -507,19 +496,18 @@ function finish(ok){
     const n=dActive.n;
     if(dActive.rank){const rec=dLoad();rec[n]={st:ok?'done':'gave',sec:+secN.toFixed(2),miss:misses};dSave(rec)}
     snd(ok?'win':'lose');
-    const lk=(ok&&dActive.rank&&n===7)?'<span>🍀 +1 (총 '+luckAdd(1)+')</span>':'';
-    bx.innerHTML=(ok?`<div class="big">${lk?'🍀':'🎉'}</div><b>${lk?'행운 7개를 모두 찾았어요!':'전부 찾았어요!'}</b><div class="res"><span>⏱ ${sec}초</span><span>💥 ${misses}번</span>${dActive.rank?'<span>🏁 '+fmt(secN+PEN*misses)+'점</span>':''}${lk}</div>`:`<div class="big">🫠</div><b>정답을 표시했어요</b><p>${dActive.rank?'포기해서 오늘 등수에서 빠져요':'연습이에요'}</p>`)+(dActive.rank?'':'<p class="note">연습 기록은 등수에 반영되지 않아요</p>');
-    const rec=dLoad(),nxt=[3,5,7].find(m=>!rec[m]);
-    if(nxt)addBtn('다음 문제 ('+NAMES[nxt]+')','primary',()=>{d.hidden=true;startDaily(nxt)});
+    const lk='';
+    bx.innerHTML=(ok?`<div class="big">🎉</div><b>전부 찾았어요!</b><div class="res"><span>⏱ ${sec}초</span><span>💥 ${misses}번</span>${dActive.rank?'<span>🏁 '+fmt(secN+PEN*misses)+'점</span>':''}${lk}</div>`:`<div class="big">🫠</div><b>정답을 표시했어요</b><p>${dActive.rank?'포기해서 오늘 등수에서 빠져요':'연습이에요'}</p>`)+(dActive.rank?'':'<p class="note">연습 기록은 등수에 반영되지 않아요</p>');
+    const rec=dLoad(),nxt=[1,2,3].find(m=>!rec[m]);
+    if(nxt)addBtn('다음 판 ('+RN[nxt]+')','primary',()=>{d.hidden=true;startDaily(nxt)});
     else addBtn('오늘 결과 보기','primary',()=>{d.hidden=true;backToDaily()});
     addBtn('닫고 정답 보기','',()=>{d.hidden=true});
     return;
   }
   let nb='';
   if(ok){try{const o=parseFloat(localStorage.getItem(bestKey()));if(!(o<=+sec)){localStorage.setItem(bestKey(),sec);if(o)nb=' 🏆 신기록!'}}catch(e){}}
-  const lr=ok?luckRoll():null;
-  if(lr&&lr.jackpot){snd('jp');buzz(120);confetti()}else snd(ok?'win':'lose');
-  bx.innerHTML=ok?(lr.jackpot?`<div class="big">7️⃣</div><b>럭키 세븐!</b>`:`<div class="big">🍀</div><b>행운 7개를 모두 찾았어요!</b>`)+`<div class="res"><span>⏱ ${sec}초</span><span>💥 ${misses}번</span><span>🍀 +${lr.gain} (총 ${lr.tot})</span></div><p class="note">${lr.jackpot?'7% 확률의 대박이 터졌어요! ':''}${lr.first?'오늘 첫 완성 보너스 +1 포함 · ':''}문제 #${curSeed}${nb}</p>`:`<div class="big">🫠</div><b>행운 ${found.size}개를 찾았어요</b><p>남은 행운은 꼭꼭 숨어 있었어요.<br>정답을 표시했어요</p>`;
+  snd(ok?'win':'lose');
+  bx.innerHTML=ok?`<div class="big">🎉</div><b>전부 찾았어요!</b><div class="res"><span>⏱ ${sec}초</span><span>💥 ${misses}번</span></div><p class="note">문제 #${curSeed}${nb}</p>`:`<div class="big">🫠</div><b>${found.size}개를 찾았어요</b><p>정답을 표시했어요</p>`;
   addBtn('다음 문제','primary',()=>start(rnd()));
   addBtn('🔗 친구에게 이 문제 보내기','',function(){shareLink(this)});
   addBtn('그만하기','',()=>{d.hidden=true;backToFree()});
@@ -527,23 +515,81 @@ function finish(ok){
 }
 $('hint').onclick=()=>{
   if(ended)return;const left=L.diffs.map((d,i)=>i).filter(i=>!found.has(i));if(!left.length)return;
-  mark(L.diffs[left[Math.floor(Math.random()*left.length)]],'hint','#ffcc00');misses++;upd();persist();
+  mark(L.diffs[left[Math.floor(Math.random()*left.length)]],'hint','#ffcc00');if(surv.on)survPay(3);else misses++;upd();persist();
   setTimeout(()=>document.querySelectorAll('.marks .hint').forEach(n=>n.remove()),2200);
 };
 $('giveup').onclick=()=>{
-  if(ended)return;
+  if(ended)return;if(surv.on){survEnd();return}
   if(dActive&&dActive.rank&&!armed){armed=true;$('giveup').textContent='정말 포기? 한 번 더 누르면 등수에서 빠져요';setTimeout(()=>{if(!ended){armed=false;$('giveup').textContent='포기하고 정답 보기'}},3500);return}
   L.diffs.forEach((d,i)=>{if(!found.has(i)){found.add(i);mark(d,'','#ffcc00')}});upd();finish(false);
 };
 
+/* ----- 서바이벌 ----- */
+function survRate(){return 1+0.12*(surv.round-1)}
+function survBonus(){return Math.max(0.8,2-0.12*(surv.round-1))}
+function survShow(){
+  const f=$('sfill');f.style.width=Math.max(0,Math.min(100,surv.t/surv.max*100))+'%';
+  $('sbar').classList.toggle('low',surv.t<5);
+  $('sround').textContent=surv.round+'판째 · 속도 x'+survRate().toFixed(1)+(surv.hint?' · 💡'+surv.hint:'')+(surv.rev?' · 🛡️'+surv.rev:'');
+  $('tm').textContent=Math.max(0,surv.t).toFixed(1)+'초';
+}
+function survPulse(){const b=$('sbar');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}
+function survToast(t){const e=$('stoast');e.textContent=t;e.hidden=false;e.classList.remove('in');void e.offsetWidth;e.classList.add('in');clearTimeout(survToast.k);survToast.k=setTimeout(()=>{e.hidden=true},1700)}
+function survCheck(){
+  if(surv.t>0)return;
+  if(surv.rev>0){surv.rev--;surv.t=8;survToast('🛡️ 부활! +8초');survShow();return}
+  survEnd();
+}
+function survPay(x){if(x===3&&surv.hint>0){surv.hint--;survToast('💡 무료 힌트!')}else surv.t-=x;survShow();survCheck()}
+function survRoll(){
+  const r=Math.random();
+  if(r<.66)return;
+  if(r<.86){surv.t=Math.min(surv.max,surv.t+5);survToast('⏱️ 시간 +5초!')}
+  else if(r<.94){surv.hint++;survToast('💡 무료 힌트 1회!')}
+  else if(r<.98){if(surv.rev>0){surv.t=Math.min(surv.max,surv.t+5);survToast('⏱️ 시간 +5초!')}else{surv.rev++;survToast('🛡️ 부활권 획득!')}}
+  else{surv.t=surv.max;survToast('🌟 시간 가득!');snd('jp');buzz(120);confetti()}
+}
+function survHit(){surv.total++;surv.t=Math.min(surv.max,surv.t+survBonus());survPulse();survShow()}
+function survTick(){
+  if(ended)return;const n=Date.now(),dt=(n-surv.last)/1000;surv.last=n;
+  surv.t-=dt*survRate();survShow();survCheck();
+}
+function survNext(){
+  surv.round++;surv.t=Math.min(surv.max,surv.t+3);snd('win');survRoll();
+  start(rnd());survShow();
+}
+function survEnd(){
+  if(ended)return;
+  ended=true;clearInterval(timer);surv.t=Math.max(0,surv.t);survShow();
+  L.diffs.forEach((d,i)=>{if(!found.has(i)){found.add(i);mark(d,'','#ffcc00')}});upd();
+  let best=0,nb=false;try{best=parseInt(localStorage.getItem('spot.sbest'),10)||0;if(surv.total>best){localStorage.setItem('spot.sbest',surv.total);best=surv.total;nb=surv.total>0}}catch(e){}
+  snd('lose');
+  const d=$('done');d.hidden=false;d.innerHTML='<div class="box"></div>';const bx=d.firstChild;
+  bx.innerHTML=`<div class="big">⏱️</div><b>시간 끝! ${surv.total}개 찾았어요${nb?' 🏆 신기록!':''}</b><div class="res"><span>🔁 ${surv.round-1}판 클리어</span><span>🔎 ${surv.total}개</span><span>🏅 최고 ${best}개</span></div>`;
+  const add=(t,c,f)=>{const b=document.createElement('button');b.className='btn '+c;b.textContent=t;b.onclick=f;bx.appendChild(b)};
+  add('다시 도전','primary',()=>{d.hidden=true;survReset();document.body.classList.add('playing');start(rnd());survShow()});
+  add('그만하기','',()=>{d.hidden=true;setMode('surv')});
+  add('닫고 정답 보기','',()=>{d.hidden=true});
+}
+function survReset(){surv.t=surv.max;surv.round=1;surv.total=0;surv.hint=0;surv.rev=0}
+function enterSurv(){
+  nDiff=5;ti=-1;$('gameCard').hidden=false;$('gbanner').hidden=true;$('dback').dataset.k='free';
+  document.body.classList.remove('playing','dl','vs');dActive=null;
+  survReset();$('hint').textContent='💡 힌트 (-3초)';$('giveup').textContent='그만하기';$('rlk').textContent='⏱️';$('rtitle').textContent='서바이벌';
+  $('rsub').textContent='5곳을 찾으면 다음 판! 찾을 때마다 시간이 늘지만 점점 빨리 줄어요';
+  start(rnd(),true);survShow();
+}
+
 /* ----- 자유 플레이 ----- */
 function enterFree(){
-  nDiff=7;ti=+$('theme').value;$('gameCard').hidden=false;$('gbanner').hidden=true;$('dback').dataset.k='free';
+  $('hint').textContent='💡 힌트 (+1)';$('giveup').textContent='포기하고 정답 보기';
+  $('rlk').textContent='🎯';$('rtitle').textContent='틀린 곳 5개를 찾아보세요';$('rsub').textContent='위·아래 그림에서 다른 곳 5개를 눌러요';
+  nDiff=5;ti=+$('theme').value;$('gameCard').hidden=false;$('gbanner').hidden=true;$('dback').dataset.k='free';
   document.body.classList.remove('playing','dl','vs');dActive=null;
   start(rnd(),true);
 }
 function beginFree(seed){
-  nDiff=7;ti=+$('theme').value;setReady(false);$('gameCard').hidden=false;$('gbanner').hidden=true;$('dback').dataset.k='free';
+  nDiff=5;ti=+$('theme').value;setReady(false);$('gameCard').hidden=false;$('gbanner').hidden=true;$('dback').dataset.k='free';
   document.body.classList.add('playing');document.body.classList.remove('dl','vs');dActive=null;
   start(seed);window.scrollTo({top:0});
 }
@@ -563,21 +609,30 @@ function showGame(on){$('gameCard').hidden=!on;$('dailyCard').hidden=on||mode!==
 function startDaily(n){
   if(!nick()){$('dmsg').textContent='먼저 닉네임을 정하고 저장해 주세요.';$('dnick').focus();return}
   const rec=dLoad(),r=rec[n];
-  nDiff=n;ti=-1;
-  start(hashSeed(kst()+'|'+n));
+  nDiff=5;ti=-1;
+  start(hashSeed(kst()+'|r'+n));
   dActive={n,rank:!r||r.st==='playing'};
   if(r&&r.st==='playing'){t0=r.t0;found=new Set(r.found||[]);misses=r.miss||0;found.forEach(i=>mark(L.diffs[i]));upd()}
   else if(!r){rec[n]={st:'playing',t0,found:[],miss:0};dSave(rec)}
   $('dback').dataset.k='daily';
   const gb=$('gbanner');gb.hidden=false;
-  gb.textContent=dActive.rank?'🏆 첫 시도 · '+NAMES[n]+' · 끝까지 풀면 기록돼요':'🔁 연습 모드 · '+NAMES[n]+' · 등수 제외';
+  gb.textContent=dActive.rank?'🏆 첫 시도 · '+RN[n]+' · 5곳 · 끝까지 풀면 기록돼요':'🔁 연습 모드 · '+RN[n]+' · 등수 제외';
   showGame(true);window.scrollTo({top:0});
 }
 function backToDaily(){
   clearInterval(timer);dActive=null;showGame(false);renderDaily();window.scrollTo({top:0});
 }
-$('dback').onclick=()=>{const k=$('dback').dataset.k;if(k==='vs')vsExitAsk();else if(k==='daily')backToDaily();else backToFree()};
-$('ghome').onclick=()=>{if(vs.on&&document.body.classList.contains('vs'))vsExitAsk();else setMode('free')};
+$('dback').onclick=()=>{const k=$('dback').dataset.k;if(k==='vs')vsExitAsk();else if(k==='daily'){if(ranking())exitAsk(backToDaily);else backToDaily()}else backToFree()};
+$('ghome').onclick=()=>{if(vs.on&&document.body.classList.contains('vs'))vsExitAsk();else if(ranking())exitAsk(()=>setMode('free'));else setMode('free')};
+$('dgo').onclick=()=>{const rec=dLoad(),n=[1,2,3].find(m=>!rec[m]||rec[m].st==='playing');if(n)startDaily(n)};
+function exitAsk(go){
+  const d=$('done');d.hidden=false;d.innerHTML='<div class="box"></div>';const bx=d.firstChild;
+  bx.innerHTML='<div class="big">⏳</div><b>지금 나갈까요?</b><p>나가 있는 동안에도 이 판의 시간은 계속 흘러요.</p>';
+  const add=(t,c,f)=>{const b=document.createElement('button');b.className='btn '+c;b.textContent=t;b.onclick=f;bx.appendChild(b)};
+  add('계속하기','primary',()=>{d.hidden=true});
+  add('나가기','',()=>{d.hidden=true;go()});
+}
+const ranking=()=>dActive&&dActive.rank&&!ended&&!$('gameCard').hidden;
 $('dlist').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b)startDaily(+b.dataset.n)});
 $('nsave').onclick=()=>{
   const v=$('dnick').value.replace(/[<>&"'`]/g,'').trim().slice(0,10);
@@ -587,20 +642,22 @@ $('nsave').onclick=()=>{
 };
 function totals(rec){
   let done=0,gave=0,time=0,miss=0;
-  [3,5,7].forEach(n=>{const r=rec[n];if(!r)return;if(r.st==='done'){done++;time+=r.sec;miss+=r.miss}else if(r.st==='gave')gave++});
+  [1,2,3].forEach(n=>{const r=rec[n];if(!r)return;if(r.st==='done'){done++;time+=r.sec;miss+=r.miss}else if(r.st==='gave')gave++});
   return {done,gave,time,miss,total:time+PEN*miss};
 }
 function renderDaily(){
   const d=kst().split('-');$('dtitle').textContent='전국 랭킹전 · '+(+d[1])+'월 '+(+d[2])+'일';
   $('dnick').value=nick();
   const rec=dLoad();let html='';
-  [3,5,7].forEach(n=>{
-    const r=rec[n];let st='아직 안 풀었어요',btn='도전',cls='primary';
-    if(r&&r.st==='playing'){st='풀던 중이에요 (시간은 계속 가요)';btn='이어하기'}
-    else if(r&&r.st==='done'){st='✅ '+fmt(r.sec)+'초 · 실수 '+r.miss+'번';btn='연습';cls=''}
-    else if(r&&r.st==='gave'){st='⏭ 포기 (등수 제외)';btn='연습';cls=''}
-    html+=`<div class="drow"><div><b>${{3:'🌱',5:'🔥',7:'💎'}[n]} ${NAMES[n]}</b><div class="note">${st}</div></div><button class="btn ${cls}" data-n="${n}">${btn}</button></div>`;
+  const doneN=[1,2,3].filter(n=>rec[n]&&rec[n].st!=='playing').length;
+  [1,2,3].forEach(n=>{
+    const r=rec[n];if(!r||r.st==='playing')return;
+    const st=r.st==='done'?'✅ '+fmt(r.sec)+'초 · 실수 '+r.miss+'번':'⏭ 포기 (등수 제외)';
+    html+=`<div class="drow"><div><b>${{1:'🌱',2:'🔥',3:'💎'}[n]} ${RN[n]}</b><div class="note">${st}</div></div><button class="btn" data-n="${n}">연습</button></div>`;
   });
+  const go=$('dgo'),started=[1,2,3].some(n=>rec[n]);
+  go.hidden=doneN===3;
+  go.textContent=!started?'🏆 오늘의 랭킹전 도전 (5곳 × 3판)':'▶ 이어하기 ('+(doneN+1)+'/3판)';
   $('dlist').innerHTML=html;
   const t=totals(rec),sum=$('dsum'),sh=$('dshare');
   sh.hidden=true;$('dshmsg').hidden=true;sum.hidden=true;
@@ -614,12 +671,12 @@ function renderDaily(){
 }
 async function submitOnce(rec,t){
   if(!API)return;
-  let flag=false;try{flag=localStorage.getItem('spot.sub.'+kst())==='1'}catch(e){}
+  let flag=false;try{flag=localStorage.getItem('spot.sub2.'+kst())==='1'}catch(e){}
   if(flag)return;
   try{
-    const r=await fetch(API+'/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:devId(),nick:nick(),results:[3,5,7].map(n=>({n,sec:rec[n].sec,miss:rec[n].miss}))})});
+    const r=await fetch(API+'/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:devId(),nick:nick(),results:[1,2,3].map(n=>({n:WIRE[n-1],sec:rec[n].sec,miss:rec[n].miss}))})});
     const j=await r.json();
-    if(j&&(j.ok||j.already)){try{localStorage.setItem('spot.sub.'+kst(),'1')}catch(e){}loadBoard()}
+    if(j&&(j.ok||j.already)){try{localStorage.setItem('spot.sub2.'+kst(),'1')}catch(e){}loadBoard()}
     else if(j&&j.error){$('dmsg').textContent='등수 등록 실패: '+j.error}
   }catch(e){$('dmsg').textContent='서버에 연결하지 못했어요. 나중에 이 화면을 다시 열면 다시 시도해요.'}
 }
@@ -648,7 +705,7 @@ async function loadBoard(){
 $('dshare').onclick=async()=>{
   const rec=dLoad(),t=totals(rec),d=kst().split('-');
   const u=location.origin&&location.origin!=='null'?location.origin+location.pathname:'';
-  const txt='틀린그림 전국 랭킹전 ('+(+d[1])+'/'+(+d[2])+')\n'+(nick()||'나')+' '+fmt(t.total)+'초\n쉬움 '+fmt(rec[3].sec)+' · 보통 '+fmt(rec[5].sec)+' · 어려움 '+fmt(rec[7].sec)+'\n나보다 빠를 수 있어? '+u;
+  const txt='틀린그림 전국 랭킹전 ('+(+d[1])+'/'+(+d[2])+')\n'+(nick()||'나')+' '+fmt(t.total)+'초\n1판 '+fmt(rec[1].sec)+' · 2판 '+fmt(rec[2].sec)+' · 3판 '+fmt(rec[3].sec)+'\n나보다 빠를 수 있어? '+u;
   const m=$('dshmsg');m.hidden=false;
   try{await navigator.clipboard.writeText(txt);m.textContent='복사했어요! 붙여넣어 보내세요.'}
   catch(e){m.textContent=txt}
@@ -729,7 +786,7 @@ function renderLobby(m){
   const box=$('vplayers');box.innerHTML=rows;
   [...box.querySelectorAll('.nm')].forEach((el,k)=>{const ps=m.players.filter(Boolean);el.textContent=ps[k]?ps[k].nick:''});
   $('vcfgHost').hidden=!host;$('vcfgGuest').hidden=host;
-  if(host&&m.cfg.n!==7&&!vs.cfgSent){vs.cfgSent=true;vsSend({t:'cfg',n:7})}
+  if(host&&m.cfg.n!==10&&!vs.cfgSent){vs.cfgSent=true;vsSend({t:'cfg',n:10})}
   if(document.activeElement!==$('vtheme'))$('vtheme').value=String(m.cfg.theme);
   $('vcfgGuest').textContent='설정: '+NAMES[m.cfg.n]+' · 배경 '+($('vtheme').options[[-1,0,1,2,3,4].indexOf(m.cfg.theme)]||{}).textContent;
   const both=m.players[0]&&m.players[1]&&m.players[0].online&&m.players[1].online;
@@ -746,7 +803,7 @@ function vsBegin(m){
   document.body.classList.add('playing','vs');document.body.classList.remove('dl');
   $('dback').dataset.k='vs';
   const opp=m.players[1-m.slot];
-  const gb=$('gbanner');gb.hidden=false;gb.textContent='⚔️ '+(opp?opp.nick:'상대')+' · 행운 '+m.cfg.n+'개 · 먼저 '+(Math.floor(m.cfg.n/2)+1)+'개 찾으면 승리';
+  const gb=$('gbanner');gb.hidden=false;gb.textContent='⚔️ '+(opp?opp.nick:'상대')+' · '+m.cfg.n+'곳 · 먼저 '+(Math.floor(m.cfg.n/2)+1)+'개 찾으면 승리';
   vs.startLocal=m.startAt-vs.offset;vsHud(m);
   window.scrollTo({top:0});
   const d=$('done');
@@ -798,8 +855,6 @@ function vsFinish(m,key){
     const why={forfeit:'상대가 나가서 승부가 났어요',timeout:'시간이 다 됐어요',clinch:'과반을 먼저 찾았어요',all:'모든 곳을 찾았어요'}[m2.reason]||'';
     const opp=m2.players[1-m2.slot];
     bx.innerHTML='<div class="big">'+(draw?'🤝':win?'🏆':'😵')+'</div><b>'+(draw?'무승부':win?'승리!':'아쉬워요, 패배')+'</b><div class="res"><span>나 '+m2.score[m2.slot]+'</span><span>:</span><span>'+m2.score[1-m2.slot]+' 상대</span></div><p class="note">'+why+'</p>';
-    if(win&&vs.luckKey!==key){vs.luckKey=key;vs.luckTot=luckAdd(1)}
-    if(win&&vs.luckTot){const rs=bx.querySelector('.res');if(rs){const sp=document.createElement('span');sp.textContent='🍀 +1 (총 '+vs.luckTot+')';rs.appendChild(sp)}}
     const left=!opp||!opp.online;
     const mineReq=m2.rematch[m2.slot],oppReq=opp&&m2.rematch[1-m2.slot];
     if(!left)add(oppReq&&!mineReq?'⚔️ 재대결 수락':mineReq?'상대를 기다리는 중...':'⚔️ 한 판 더','primary',()=>vsSend({t:'rematch'}),mineReq);
@@ -836,16 +891,17 @@ function vsEnter(prefill){
 
 function setMode(m){
   if(m==='home')m='free';
-  mode=m;[...$('nav').querySelectorAll('button')].forEach(x=>x.classList.toggle('on',x.dataset.m===m));
+  surv.on=(m==='surv');$('sbar').hidden=!surv.on;mode=m;[...$('nav').querySelectorAll('button')].forEach(x=>x.classList.toggle('on',x.dataset.m===m));
   clearInterval(timer);dActive=null;
   if(vs.on||!$('vsCard').hidden){vsClose();vs.on=false}
   $('vsCard').hidden=m!=='vs';$('dailyCard').hidden=m!=='daily';$('setCard').hidden=m!=='set';
   document.body.classList.remove('playing','dl','vs');$('done').hidden=true;$('done').classList.remove('solid');
-  bgmSet(m==='daily'?'race':'chill');
+  bgmSet(m==='daily'||m==='surv'?'race':'chill');
   setReady(false);$('gameCard').hidden=true;
   if(m==='vs')vsEnter();
   else if(m==='daily')renderDaily();
   else if(m==='free')enterFree();
+  else if(m==='surv')enterSurv();
   window.scrollTo({top:0});
 }
 document.querySelector('.hero .logo').onclick=()=>setMode('free');
