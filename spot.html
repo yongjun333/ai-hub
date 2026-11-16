@@ -2,7 +2,7 @@
 <html lang="ko"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1fc28b">
+<meta name="theme-color" content="#7ccbff">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -291,8 +291,9 @@ body.vs #fd::before{content:'🟢 '}body.vs #ms::before{content:'🔴 '}
       <div class="pane" id="pA"></div>
       <div class="pane" id="pB"></div>
       <div class="ready" id="ready" hidden>
+        <div class="o3par" id="o3par"></div>
         <div class="rbox"><span class="lk" id="rlk">🎯</span><b id="rtitle">틀린 곳 5개를 찾아보세요</b><p class="note" id="rsub">위·아래 그림에서 다른 곳 5개를 눌러요</p>
-        <div class="lvl" id="lvl" hidden></div></div>
+        <div class="lvl" id="lvl" hidden></div><div class="o3best" id="o3best" hidden></div></div>
         <button class="btn primary big" id="rgo">▶ 탭해서 시작</button>
         <button class="btn dgb" id="dcBtn" hidden>📅 오늘의 도전</button>
         <button class="btn dgb" id="dgBtn" hidden>📖 캐릭터 도감</button>
@@ -350,6 +351,118 @@ svg.o3 .c.no{animation:o3no .38s ease-in-out}
 .o3kick{animation:o3k .3s ease-out}
 @keyframes o3k{0%{transform:none}25%{transform:translate(0,4px) scale(.985)}60%{transform:translate(0,-2px)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){svg.o3 .c,.o3g svg .c{animation:none!important}}
+</style><style id="ui3d">
+/* ===== 애니팡 느낌 UI ===== */
+html:root:root:root body.odd{--bg:#e9f5ff;--bg2:#fff6e3;--card:#ffffff;--fg:#1d2b3a;--mute:#5d7488;--line:#cfe2f3;--soft:#eef6fd;--accent:#1fc28b;--accent-d:#12966a;--accent-fg:#ffffff;--blue:#4aa8ff;--blue-d:#2b86dc;--shadow:#bcd2e6}
+body.odd{background:linear-gradient(180deg,#7ccbff 0%,#bfeaff 34%,#e4f8d6 70%,#b4e990 100%) fixed!important;position:relative;overflow-x:hidden}
+body.odd::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:
+ radial-gradient(circle at 12% 18%,rgba(255,255,255,.55) 0 38px,transparent 40px),
+ radial-gradient(circle at 86% 11%,rgba(255,255,255,.5) 0 26px,transparent 28px),
+ radial-gradient(circle at 74% 34%,rgba(255,255,255,.35) 0 54px,transparent 56px),
+ radial-gradient(circle at 20% 62%,rgba(255,255,255,.3) 0 46px,transparent 48px),
+ radial-gradient(circle at 90% 76%,rgba(255,255,255,.4) 0 32px,transparent 34px),
+ radial-gradient(circle at 8% 90%,rgba(255,255,255,.35) 0 60px,transparent 62px);animation:o3drift 14s ease-in-out infinite alternate}
+@keyframes o3drift{to{transform:translateY(-14px)}}
+body.odd .wrap{position:relative;z-index:1}
+/* 카드는 투명하게 (게임 중) */
+body.odd.playing #gameCard{background:transparent;border:0;box-shadow:none;padding:4px 2px;min-height:calc(100dvh - 22px);gap:12px}
+body.odd #gameCard{background:rgba(255,255,255,.72);backdrop-filter:blur(6px);border:3px solid #fff;border-radius:26px;box-shadow:0 6px 0 rgba(56,120,190,.28),0 14px 26px rgba(30,70,120,.18)}
+/* 상단 HUD */
+body.odd .gtop{gap:8px;align-items:center}
+body.odd .gtop .sq{flex:0 0 46px;height:46px;border-radius:50%;background:linear-gradient(#fff,#dff0ff);border:3px solid #fff;border-bottom:0;box-shadow:0 4px 0 #8db9e4,0 6px 10px rgba(30,70,120,.25);font-size:19px}
+body.odd .gtop .sq:active{transform:translateY(3px);box-shadow:0 1px 0 #8db9e4}
+body.odd #ghome{display:none}
+body.odd .gtop .stat{gap:7px;align-items:center}
+body.odd .gtop .stat span{flex:1 1 0;min-width:0;border:3px solid #fff;border-bottom-width:3px;border-radius:999px;padding:6px 4px;font-size:14px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:0 4px 0 rgba(0,0,0,.2),inset 0 3px 0 rgba(255,255,255,.35);overflow:hidden;text-overflow:clip}
+body.odd #tm,body.odd #fd,body.odd #ms,body.odd #pt{color:#fff!important;border-color:#fff!important}
+body.odd .lvl span,body.odd .lvl small{white-space:nowrap}
+body.odd #tm{background:linear-gradient(#5fb8ff,#2b86dc);order:2;flex:1.45 1 0!important}
+body.odd #fd{background:linear-gradient(#52e0a8,#14a873);order:3}
+body.odd #ms{background:linear-gradient(#ff9a9a,#e04848);order:4}
+body.odd .gtop .stat #pt{order:1;flex:2.3 1 0;font-size:18px;letter-spacing:-.02em;line-height:1.15;background:linear-gradient(#ffd75a,#f59a00);color:#fff;padding:5px 6px;-webkit-text-stroke:0;paint-order:normal;text-shadow:0 2px 0 rgba(150,70,0,.55)}
+body.odd .gtop .stat #pt::before{content:'⭐ '}
+/* 시간 막대 */
+body.odd .sbar{height:32px;border-radius:999px;margin:0;background:linear-gradient(#27507f,#3a68a0);border:3px solid #fff;box-shadow:0 5px 0 #1d4372,inset 0 4px 8px rgba(0,0,0,.4)}
+body.odd .sbar i{border-radius:999px;background:linear-gradient(180deg,#a6ffb4 0%,#35dd6f 42%,#18ad4f 100%);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+body.odd .sbar i::after{content:'';position:absolute;left:8px;right:8px;top:3px;height:7px;border-radius:6px;background:rgba(255,255,255,.55)}
+body.odd .sbar.mid i{background:linear-gradient(180deg,#fff2a0 0%,#ffc933 42%,#e99a00 100%)}
+body.odd .sbar.low i{background:linear-gradient(180deg,#ffb199 0%,#ff5a3c 42%,#d92a12 100%)}
+body.odd .sbar.low{animation:o3low .5s ease-in-out infinite alternate}
+@keyframes o3low{from{transform:none}to{transform:translateX(2px) scale(1.012)}}
+body.odd .sbar b{font-size:13px;line-height:26px;letter-spacing:.01em}
+/* 안내 칩 */
+body.odd .rulechip{background:rgba(255,255,255,.85);border:3px solid #fff;border-radius:999px;box-shadow:0 3px 0 rgba(56,120,190,.25);color:#1d4372;font-size:16px;padding:5px 12px;margin:0}
+/* 게임판 */
+body.odd.playing #panes{flex:1;justify-content:center;padding:6px 12px 16px}
+body.odd #pA{border:0;border-radius:28px;background:#eaf3ff;box-shadow:0 0 0 4px #fff,0 0 0 10px #4f9df2,0 0 0 13px #fff,0 15px 0 13px #2b74d2,0 28px 34px 8px rgba(20,60,120,.35)}
+body.odd #pA svg{border-radius:25px}
+body.odd #pA svg.o3 .vg{opacity:.8}
+.o3g svg .hole{display:none}
+#panes.fever #pA,body.odd #panes.fever #pA{animation:o3fev .8s ease-in-out infinite alternate}
+@keyframes o3fev{from{box-shadow:0 0 0 4px #fff,0 0 0 10px #4f9df2,0 0 0 13px #fff,0 15px 0 13px #2b74d2,0 28px 34px 8px rgba(20,60,120,.35),0 0 26px 20px rgba(255,90,200,.5)}to{box-shadow:0 0 0 4px #fff,0 0 0 10px #ff7ac8,0 0 0 13px #fff,0 15px 0 13px #c63a95,0 28px 34px 8px rgba(120,20,90,.35),0 0 36px 26px rgba(255,200,0,.6)}}
+/* 버튼: 통통한 젤리 */
+body.odd .btn{border:3px solid #fff;border-bottom:3px solid #fff;border-radius:20px;background:linear-gradient(#ffffff,#d9ebff);color:#21507d;font-size:17px;padding:11px 14px;box-shadow:0 5px 0 #86b3df,0 8px 12px rgba(30,70,120,.22),inset 0 3px 0 rgba(255,255,255,.9);text-shadow:0 1px 0 rgba(255,255,255,.8);transition:transform .06s,box-shadow .06s}
+body.odd .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #86b3df,0 3px 6px rgba(30,70,120,.2),inset 0 3px 0 rgba(255,255,255,.9)}
+body.odd .btn.primary,body.odd .btn.sel{background:linear-gradient(#7af0b6,#17b97a);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:0 5px 0 #0f8a5b,0 8px 12px rgba(10,90,60,.3),inset 0 3px 0 rgba(255,255,255,.5)}
+body.odd .btn.primary:active{box-shadow:0 1px 0 #0f8a5b,0 3px 6px rgba(10,90,60,.3),inset 0 3px 0 rgba(255,255,255,.5)}
+body.odd #hint{background:linear-gradient(#ffe483,#ffb420);color:#7a4300;text-shadow:0 1px 0 rgba(255,255,255,.6);box-shadow:0 5px 0 #c98400,0 8px 12px rgba(120,70,0,.28),inset 0 3px 0 rgba(255,255,255,.6)}
+body.odd #hint.primary{background:linear-gradient(#7af0b6,#17b97a);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:0 5px 0 #0f8a5b,0 8px 12px rgba(10,90,60,.3),inset 0 3px 0 rgba(255,255,255,.5)}
+body.odd #giveup{background:linear-gradient(#ffb0b0,#ee5c5c);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:0 5px 0 #b83a3a,0 8px 12px rgba(120,20,20,.25),inset 0 3px 0 rgba(255,255,255,.5)}
+body.odd #gameCard>.row{gap:12px;padding:0 6px 6px}
+body.odd .btn.big{font-size:23px;padding:15px 22px;border-radius:26px}
+/* 시작 카드 */
+body.odd #ready .rbox{border:3px solid #fff;border-radius:26px;background:linear-gradient(#fff,#e9f4ff);box-shadow:0 6px 0 #9ec4ea,0 12px 20px rgba(30,70,120,.25)}
+body.odd #rgo{animation:o3pulse 1.1s ease-in-out infinite}
+@keyframes o3pulse{50%{transform:scale(1.06)}}
+body.odd .hero h1{color:#fff;-webkit-text-stroke:7px #2b74d2;paint-order:stroke fill;text-shadow:0 4px 0 #1d5aa8,0 8px 10px rgba(20,60,120,.3);font-size:32px}
+body.odd .hero .sub{color:#2b5e92}
+body.odd .nav{background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-top:3px solid #fff}
+</style><style id="ui3d2">
+/* ===== 시작 화면 ===== */
+body.odd.rdy #pA{visibility:hidden}
+body.odd.rdy .sbar,body.odd.rdy .rulechip{display:none}
+body.odd.rdy #panes{min-height:430px}
+body.odd #ready{gap:16px;justify-content:center}
+body.odd #ready .o3par{display:flex;gap:2px;justify-content:center;order:1;margin-bottom:6px}
+body.odd #rgo{order:2}
+body.odd #dcBtn{order:3}
+body.odd #ready .rbox{order:4}
+body.odd #rlk,body.odd #rtitle,body.odd #rsub{display:none}
+.o3par span{position:relative;display:block;width:64px;height:70px;animation:o3hop 1.2s ease-in-out infinite;animation-delay:calc(var(--i)*.17s)}
+.o3par img{position:relative;z-index:1;display:block;width:64px;height:64px;filter:drop-shadow(0 3px 2px rgba(20,50,100,.3))}
+.o3par span i{position:absolute;left:12px;right:12px;bottom:0;height:8px;border-radius:50%;background:rgba(20,50,100,.2);animation:o3sh 1.2s ease-in-out infinite;animation-delay:calc(var(--i)*.17s)}
+@keyframes o3hop{0%,100%{transform:translateY(0) scale(1.06,.92)}45%{transform:translateY(-16px) scale(.96,1.05)}}
+@keyframes o3sh{0%,100%{transform:scale(1);opacity:1}45%{transform:scale(.7);opacity:.6}}
+body.odd #rgo{font-size:30px;padding:18px 46px;border-radius:34px}
+body.odd #dcBtn{background:linear-gradient(#ffe483,#ffb420);color:#7a4300;box-shadow:0 5px 0 #c98400,0 8px 12px rgba(120,70,0,.28),inset 0 3px 0 rgba(255,255,255,.6);position:relative}
+body.odd #dcBtn.o3dot::after{content:'';position:absolute;top:-5px;right:-3px;width:16px;height:16px;border-radius:50%;background:#ff3d5a;border:3px solid #fff;box-shadow:0 2px 0 #b3203a;animation:o3pulse 1s ease-in-out infinite}
+body.odd #ready .rbox{padding:8px 16px;gap:6px;flex-direction:row;flex-wrap:wrap;justify-content:center}
+.o3best{font-family:var(--head);font-size:13px;color:#7a5a00;background:#fff3c4;border-radius:999px;padding:3px 12px;white-space:nowrap}
+/* ===== 결과 화면 ===== */
+body.odd .done{background:rgba(20,50,100,.55);overflow-y:auto}
+body.odd .done .box.o3box{margin:auto;background:linear-gradient(#fff,#eaf5ff);border:4px solid #fff;border-radius:34px;padding:20px 16px 16px;max-width:360px;gap:8px;box-shadow:0 0 0 5px #4f9df2,0 10px 0 5px #2b74d2,0 24px 50px rgba(0,0,0,.4);animation:o3box .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes o3box{0%{transform:scale(.6) translateY(40px);opacity:0}100%{transform:none;opacity:1}}
+.o3t{font-family:var(--head);font-size:36px;line-height:1.1;color:#fff;-webkit-text-stroke:8px #2b74d2;paint-order:stroke fill;text-shadow:0 4px 0 #1d5aa8;animation:o3drop .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes o3drop{0%{transform:translateY(-70px) scale(1.7);opacity:0}100%{transform:none;opacity:1}}
+.o3stars{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:2px 0}
+.o3stars i{font-style:normal;font-size:50px;line-height:1;color:#d4e0ec;text-shadow:0 3px 0 #b3c4d6}
+.o3stars i:nth-child(2){font-size:64px;margin-bottom:6px}
+.o3stars i.on{color:#ffcc2e;text-shadow:0 4px 0 #d98a00,0 0 18px rgba(255,200,0,.75);animation:o3star .5s cubic-bezier(.2,1.8,.4,1)}
+@keyframes o3star{0%{transform:scale(2.8) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}
+.o3sc{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1;padding:0 20px}
+.o3sc small{font-family:var(--head);font-size:13px;color:#6a88a8;letter-spacing:.22em}
+.o3n{font-family:var(--head);font-weight:400;font-size:54px;color:#ffae1a;text-shadow:0 4px 0 #b86a00,0 0 14px rgba(255,200,0,.55);font-variant-numeric:tabular-nums}
+.o3n.fin{animation:o3pop .3s}
+@keyframes o3pop{50%{transform:scale(1.15)}}
+.o3new{position:absolute;right:-8px;top:8px;font-style:normal;font-family:var(--head);font-size:18px;color:#fff;background:#ff3d5a;border:3px solid #fff;border-radius:10px;padding:1px 8px;transform:rotate(12deg) scale(0);box-shadow:0 3px 0 #b3203a}
+.o3new.on{animation:o3stamp .4s cubic-bezier(.2,1.8,.4,1) forwards}
+@keyframes o3stamp{0%{transform:rotate(12deg) scale(3.2);opacity:0}100%{transform:rotate(12deg) scale(1);opacity:1}}
+.o3best2{font-family:var(--head);font-size:15px;color:#7a5a00;background:#fff3c4;border-radius:999px;padding:3px 14px;align-self:center}
+.o3sum{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 4px}
+.o3sum span{font-family:var(--head);font-size:14px;background:#eef6fd;border:2px solid #d3e6f7;border-radius:999px;padding:2px 10px;color:#2f5f8f}
+body.odd .done .btn.xl{font-size:24px;padding:15px 22px;border-radius:28px}
+body.odd .done .btn.lnk{background:none!important;border:0!important;box-shadow:none!important;color:#6a88a8!important;font-size:14px!important;padding:3px!important;text-decoration:underline;text-shadow:none!important;border-radius:0!important}
+body.odd .done .btn.lnk:active{transform:none}
 </style><script>
 (function(){
 
@@ -619,7 +732,7 @@ function confetti(){
   for(let i=0;i<44;i++){const e=document.createElement('i');e.className='cf';e.style.left=(Math.random()*100)+'vw';e.style.background=cols[i%cols.length];e.style.animationDelay=(Math.random()*.6)+'s';e.style.animationDuration=(1.6+Math.random()*1.2)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3600)}
 }
 function runTimer(){clearInterval(timer);if(surv.on){surv.last=Date.now();cb.start=Date.now();timer=setInterval(survTick,100);return}timer=setInterval(()=>{if(!ended)$('tm').textContent=((Date.now()-t0)/1000).toFixed(1)+'초'},200)}
-function setReady(on){document.body.classList.toggle('rdy',on);$('ready').hidden=!on;['pA','pB'].forEach(i=>$(i).classList.toggle('blur',on))}
+function setReady(on){document.body.classList.toggle('rdy',on);$('ready').hidden=!on;if(on&&document.body.classList.contains('odd'))try{o3Ready()}catch(e){}['pA','pB'].forEach(i=>$(i).classList.toggle('blur',on))}
 function start(seed,hold){
   seed=Math.max(1,Math.min(99999,seed|0));curSeed=seed;if(!hold)$('code').value=seed;
   L=make(seed,nDiff,ti);showBest();found=new Set();misses=0;ended=false;t0=Date.now();armed=false;
@@ -729,7 +842,7 @@ function survRate(){return surv.kind==='odd'?oddRate(surv.round):1+0.12*(surv.ro
 function survBonus(){return surv.kind==='odd'?(surv.round<=6?1.8:Math.max(0.7,1.8-0.014*(surv.round-6))):Math.max(0.8,2-0.12*(surv.round-1))}
 function survShow(){
   const f=$('sfill');f.style.width=Math.max(0,Math.min(100,surv.t/surv.max*100))+'%';
-  $('sbar').classList.toggle('low',surv.t<5);
+  $('sbar').classList.toggle('low',surv.t<5);$('sbar').classList.toggle('mid',surv.t>=5&&surv.t<surv.max*.5);
   $('sround').textContent=(surv.kind==='odd'?surv.round+'단계 '+TIER_NAMES[oddTier(surv.round)]:surv.round+'판째 · 속도 x'+survRate().toFixed(1))+(surv.hint?' · 💡'+surv.hint:'')+(surv.rev?' · 🛡️'+surv.rev:'')+(surv.kind==='odd'&&cb.n>=2?' · 🔥×'+cb.n:'');
   if(surv.kind==='odd'){$('pt').textContent=cb.pts.toLocaleString();const pn=$('panes'),bn=!ended&&surv.t<5&&surv.t>0;pn.classList.toggle('burn',bn);pn.classList.toggle('burn2',bn&&surv.t<2.5);
     if(bn&&surv.t<3){const q=Math.ceil(surv.t);if(q!==cb.tk){cb.tk=q;snd('tick')}}}
@@ -761,6 +874,32 @@ function survNext(){
   surv.round++;surv.t=Math.min(surv.max,surv.t+3);snd('win');survRoll();
   start(rnd());survShow();
 }
+function o3Stars(pts,pb0){const base=Math.max(pb0,1500),r=pts/base;return pts<=0?0:r>=1?3:r>=.6?2:1}
+function o3ResultHTML(nbp,bp,pb0){
+  const st=o3Stars(cb.pts,pb0);
+  return `<div class="o3t">시간 끝!</div><div class="o3stars" data-n="${st}"><i>★</i><i>★</i><i>★</i></div><div class="o3sc"><small>SCORE</small><b class="o3n" data-v="${cb.pts}">0</b>${nbp?'<em class="o3new">NEW!</em>':''}</div><div class="o3best2">🏅 최고 ${Math.max(bp,cb.pts).toLocaleString()}점</div><div class="o3sum"><span>🪜 ${surv.round}단계</span><span>🎯 ${surv.total}개</span><span>🔥 콤보 ${cb.max}</span><span>⚡ PERFECT ${cb.pf||0}</span><span>⭐ +${surv.total} XP</span></div>`;
+}
+function o3ResultAnim(bx){
+  bx.classList.add('o3box');
+  const n=bx.querySelector('.o3n'),stars=[...bx.querySelectorAll('.o3stars i')],want=+bx.querySelector('.o3stars').dataset.n,v=+n.dataset.v;
+  const alive=()=>document.body.contains(n),t0=performance.now(),D=Math.min(1400,500+v/4);let last=0;
+  const tick=now=>{const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);n.textContent=Math.round(v*e).toLocaleString();
+    if(now-last>70&&p<1){last=now;try{snd('x',[[420+520*p,.025]])}catch(err){}}
+    if(p<1&&alive())requestAnimationFrame(tick);else{n.textContent=v.toLocaleString();n.classList.add('fin')}};
+  setTimeout(()=>requestAnimationFrame(tick),350);
+  stars.forEach((st,i)=>{if(i<want)setTimeout(()=>{if(!alive())return;st.classList.add('on');try{snd('x',[[523*(1+i*.25),.07],[784*(1+i*.25),.12]]);buzz(20)}catch(err){}},350+D+250+i*330)});
+  const nw=bx.querySelector('.o3new');
+  if(nw)setTimeout(()=>{if(!alive())return;nw.classList.add('on');try{snd('win');buzz([30,40,30])}catch(err){}confetti()},350+D+250+want*330+120);
+}
+function o3Ready(){
+  const p=$('o3par');if(!p||!SPR)return;
+  const av=(typeof sprAvail==='function'?sprAvail():SPR_KEYS).slice();
+  for(let i=av.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[av[i],av[j]]=[av[j],av[i]]}
+  p.innerHTML=av.slice(0,5).map((k,i)=>`<span style="--i:${i}"><img src="${SPR[k][0].u}" alt=""><i></i></span>`).join('');
+  let b=0;try{b=parseInt(localStorage.getItem('spot.opts'),10)||0}catch(e){}
+  const e=$('o3best');if(e){e.hidden=!b;e.textContent='🏅 최고 '+b.toLocaleString()+'점'}
+  try{$('dcBtn').classList.toggle('o3dot',!dcGet(kst()))}catch(err){}
+}
 function survEnd(){
   if(ended)return;
   ended=true;clearInterval(timer);surv.t=Math.max(0,surv.t);survShow();
@@ -768,18 +907,19 @@ function survEnd(){
   if(dc.on){dcEnd();return}
   if(odd)oddReveal();else{L.diffs.forEach((d,i)=>{if(!found.has(i)){found.add(i);mark(d,'','#ffcc00')}});upd()}
   let best=0,nb=false;try{best=parseInt(localStorage.getItem(bk),10)||0;if(surv.total>best){localStorage.setItem(bk,surv.total);best=surv.total;nb=surv.total>0}}catch(e){}
-  let bp=0,nbp=false;try{bp=parseInt(localStorage.getItem('spot.opts'),10)||0;if(cb.pts>bp){localStorage.setItem('spot.opts',cb.pts);bp=cb.pts;nbp=odd&&cb.pts>0}}catch(e){}
+  let bp=0,nbp=false,pb0=0;try{bp=parseInt(localStorage.getItem('spot.opts'),10)||0;pb0=bp;if(cb.pts>bp){localStorage.setItem('spot.opts',cb.pts);bp=cb.pts;nbp=odd&&cb.pts>0}}catch(e){}
   snd('lose');
   const d=$('done');d.hidden=false;d.innerHTML='<div class="box"></div>';const bx=d.firstChild;
-  bx.innerHTML=odd?`<div class="big">⏱️</div><b>시간 끝! ${surv.total}개 맞혔어요${nb?' 🏆 신기록!':''}</b><div class="res"><span>🪜 ${surv.round}단계 ${TIER_NAMES[oddTier(surv.round)]}</span><span>🎯 ${surv.total}개</span><span>⭐ +${surv.total} XP</span><span>🏅 최고 ${best}개</span><span>💯 ${cb.pts.toLocaleString()}점${nbp?' 🏆':''}</span><span>🏅 최고 ${bp.toLocaleString()}점</span><span>🔥 최고 콤보 ${cb.max}</span><span>⚡ PERFECT ${cb.pf||0}회</span></div>`:`<div class="big">⏱️</div><b>시간 끝! ${surv.total}개 찾았어요${nb?' 🏆 신기록!':''}</b><div class="res"><span>🔁 ${surv.round-1}판 클리어</span><span>🔎 ${surv.total}개</span><span>🏅 최고 ${best}개</span></div>`;
+  bx.innerHTML=odd?o3ResultHTML(nbp,bp,pb0):`<div class="big">⏱️</div><b>시간 끝! ${surv.total}개 찾았어요${nb?' 🏆 신기록!':''}</b><div class="res"><span>🔁 ${surv.round-1}판 클리어</span><span>🔎 ${surv.total}개</span><span>🏅 최고 ${best}개</span></div>`;
   const add=(t,c,f)=>{const b=document.createElement('button');b.className='btn '+c;b.textContent=t;b.onclick=f;bx.appendChild(b)};
-  add('다시 도전','primary',()=>{d.hidden=true;survReset();document.body.classList.add('playing');if(odd)oddBuild();else start(rnd());survShow();ended=false;surv.last=Date.now();runTimer()});
+  add(odd?'다시 하기':'다시 도전',odd?'primary xl':'primary',()=>{d.hidden=true;survReset();document.body.classList.add('playing');if(odd)oddBuild();else start(rnd());survShow();ended=false;surv.last=Date.now();runTimer()});
   if(odd)newFriendsRow(bx);
   if(odd&&SPR){const mp=document.createElement('p');mp.className='note';mp.style.margin='4px 0 0';bx.appendChild(mp);
     add('자랑하기','',()=>{const url=location.href.split('#')[0],txt='🎯 하나찾기 '+surv.total+'개! '+surv.round+'단계까지 갔어요\n내 기록을 넘어보세요!\n'+url;
       cardShow({title:'하나찾기',sub:new Date(Date.now()+9*3600*1000).toISOString().slice(5,10).replace('-','/'),big:surv.total,unit:'개',l1:surv.round+'단계 '+TIER_NAMES[oddTier(surv.round)],l2:'⭐ 내 레벨 '+lvOf(xpGet()),faces:sprAvail(),text:txt},bx,mp)})}
-  add('그만하기','',()=>{d.hidden=true;setMode(odd?'odd':'surv')});
-  add('닫고 정답 보기','',()=>{d.hidden=true});
+  add('그만하기','lnk',()=>{d.hidden=true;setMode(odd?'odd':'surv')});
+  add('닫고 정답 보기','lnk',()=>{d.hidden=true});
+  if(odd)o3ResultAnim(bx);
 }
 function survReset(){runNew=[];cb.n=0;cb.pts=0;cb.max=0;cb.tk=0;cb.pf=0;surv.t=surv.max;surv.round=1;surv.total=0;surv.hint=0;surv.rev=0}
 function enterSurv(){
@@ -985,12 +1125,12 @@ function oddBuildSprite(R,tier,cols,rows,idx){
   let g='';
   for(let i=0;i<n;i++){
     const cx=12+cw*(i%cols+.5),cy=12+ch*(Math.floor(i/cols)+.5),js=1+(R()-.5)*jw,ja2=(R()-.5)*ja;
-    g+=`<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})"><g class="c" style="--r:${Math.floor(i/cols)};--q:${i%cols}"><ellipse class="sh" fill="#0b1630" opacity=".16" cx="0" cy="${(sc*js*17).toFixed(1)}" rx="${(sc*js*15).toFixed(1)}" ry="${(sc*js*3.6).toFixed(1)}"/><g transform="rotate(${ja2.toFixed(1)}) scale(${(sc*js).toFixed(2)})"><g class="b">${cellUse?cellUse(i):i===idx?oddUse:'<use href="#sb"/>'}</g></g></g></g>`;
+    g+=`<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})"><circle class="hole" cy="2" r="${(Math.min(cw,ch)*.47).toFixed(1)}" fill="url(#hg)"/><g class="c" style="--r:${Math.floor(i/cols)};--q:${i%cols}"><ellipse class="sh" fill="#0b1630" opacity=".16" cx="0" cy="${(sc*js*17).toFixed(1)}" rx="${(sc*js*15).toFixed(1)}" ry="${(sc*js*3.6).toFixed(1)}"/><g transform="rotate(${ja2.toFixed(1)}) scale(${(sc*js).toFixed(2)})"><g class="b">${cellUse?cellUse(i):i===idx?oddUse:'<use href="#sb"/>'}</g></g></g></g>`;
   }
   Object.assign(oddS,{cols,rows,idx,cw,ch});
   const rl=$('rule');rl.hidden=false;rl.textContent='👀 딱 하나뿐인 아이를 찾아요';
   const bg=SPR_BG[Math.floor(R()*SPR_BG.length)];
-  $('pA').innerHTML=`<svg class="o3 o3s din" viewBox="0 0 ${VW} ${OV_H}" xmlns="http://www.w3.org/2000/svg"><defs><filter id="f3" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation=".9" result="bl"/><feOffset in="bl" dx="-1" dy="-1.3" result="o1"/><feComposite in="SourceAlpha" in2="o1" operator="out" result="hl"/><feFlood flood-color="#fff" flood-opacity=".42"/><feComposite in2="hl" operator="in" result="hlc"/><feOffset in="bl" dx="1" dy="1.4" result="o2"/><feComposite in="SourceAlpha" in2="o2" operator="out" result="dk"/><feFlood flood-color="#1b2540" flood-opacity=".28"/><feComposite in2="dk" operator="in" result="dkc"/><feDropShadow in="SourceGraphic" dx="0" dy="1.8" stdDeviation="1" flood-color="#1b2540" flood-opacity=".3" result="ds"/><feMerge><feMergeNode in="ds"/><feMergeNode in="hlc"/><feMergeNode in="dkc"/></feMerge></filter><filter id="f3s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2.5" stdDeviation="2" flood-color="#1b2540" flood-opacity=".28"/></filter><radialGradient id="vg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0b1630" stop-opacity=".3"/></radialGradient></defs><defs>${defs}</defs><rect class="bgr" width="${VW}" height="${OV_H}" fill="${bg}"/><rect class="vg" width="${VW}" height="${OV_H}" fill="url(#vg)"/><g class="cells">${g}</g><g class="marks"></g></svg>`;fx3d.built();
+  $('pA').innerHTML=`<svg class="o3 o3s din" viewBox="0 0 ${VW} ${OV_H}" xmlns="http://www.w3.org/2000/svg"><defs><filter id="f3" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation=".9" result="bl"/><feOffset in="bl" dx="-1" dy="-1.3" result="o1"/><feComposite in="SourceAlpha" in2="o1" operator="out" result="hl"/><feFlood flood-color="#fff" flood-opacity=".42"/><feComposite in2="hl" operator="in" result="hlc"/><feOffset in="bl" dx="1" dy="1.4" result="o2"/><feComposite in="SourceAlpha" in2="o2" operator="out" result="dk"/><feFlood flood-color="#1b2540" flood-opacity=".28"/><feComposite in2="dk" operator="in" result="dkc"/><feDropShadow in="SourceGraphic" dx="0" dy="1.8" stdDeviation="1" flood-color="#1b2540" flood-opacity=".3" result="ds"/><feMerge><feMergeNode in="ds"/><feMergeNode in="hlc"/><feMergeNode in="dkc"/></feMerge></filter><filter id="f3s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2.5" stdDeviation="2" flood-color="#1b2540" flood-opacity=".28"/></filter><radialGradient id="hg" cx="50%" cy="58%" r="52%"><stop offset="0" stop-color="#17407a" stop-opacity=".05"/><stop offset=".72" stop-color="#17407a" stop-opacity=".13"/><stop offset=".9" stop-color="#17407a" stop-opacity=".26"/><stop offset=".97" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="vg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0b1630" stop-opacity=".3"/></radialGradient></defs><defs>${defs}</defs><rect class="bgr" width="${VW}" height="${OV_H}" fill="${bg}"/><rect class="vg" width="${VW}" height="${OV_H}" fill="url(#vg)"/><g class="cells">${g}</g><g class="marks"></g></svg>`;fx3d.built();
   $('pB').innerHTML='';
   $('fd').textContent=surv.total;$('ms').textContent=misses;$('dots').innerHTML='';
 }
@@ -1033,13 +1173,13 @@ function oddBuild(){
     if(decoys.has(i))cc=dcol;
     const jw=tier>=5?.16:tier>=3?.1:tier>=2?.06:0,ja=tier>=4?20:tier>=2?12:0;
     const js=1+(R()-.5)*jw,ja2=(R()-.5)*ja;
-    const S3=sc*ss*js,rr=O[kk].r;g+=`<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})"><g class="c" style="--r:${Math.floor(i/cols)};--q:${i%cols}"><ellipse class="sh" fill="#0b1630" opacity=".16" cx="0" cy="${(S3*rr*.92).toFixed(1)}" rx="${(S3*rr*.72).toFixed(1)}" ry="${(S3*rr*.17).toFixed(1)}"/><g transform="rotate(${ja2.toFixed(1)}) scale(${S3.toFixed(2)})"><g class="b">${O[kk].d(cc)}</g></g></g></g>`;
+    const S3=sc*ss*js,rr=O[kk].r;g+=`<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})"><circle class="hole" cy="2" r="${(Math.min(cw,ch)*.47).toFixed(1)}" fill="url(#hg)"/><g class="c" style="--r:${Math.floor(i/cols)};--q:${i%cols}"><ellipse class="sh" fill="#0b1630" opacity=".16" cx="0" cy="${(S3*rr*.92).toFixed(1)}" rx="${(S3*rr*.72).toFixed(1)}" ry="${(S3*rr*.17).toFixed(1)}"/><g transform="rotate(${ja2.toFixed(1)}) scale(${S3.toFixed(2)})"><g class="b">${O[kk].d(cc)}</g></g></g></g>`;
   }
   Object.assign(oddS,{cols,rows,idx,cw,ch});
   const lum=h=>{const v=hx(h);return (0.299*v[0]+0.587*v[1]+0.114*v[2])/255};
   const light=[c1,c2,dcol].filter(Boolean).some(c=>lum(c)>.72);
   const bg=light?'#2b3a57':ODD_BG[Math.floor(R()*ODD_BG.length)];
-  $('pA').innerHTML=`<svg class="o3 din" viewBox="0 0 ${VW} ${OV_H}" xmlns="http://www.w3.org/2000/svg"><defs><filter id="f3" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation=".9" result="bl"/><feOffset in="bl" dx="-1" dy="-1.3" result="o1"/><feComposite in="SourceAlpha" in2="o1" operator="out" result="hl"/><feFlood flood-color="#fff" flood-opacity=".42"/><feComposite in2="hl" operator="in" result="hlc"/><feOffset in="bl" dx="1" dy="1.4" result="o2"/><feComposite in="SourceAlpha" in2="o2" operator="out" result="dk"/><feFlood flood-color="#1b2540" flood-opacity=".28"/><feComposite in2="dk" operator="in" result="dkc"/><feDropShadow in="SourceGraphic" dx="0" dy="1.8" stdDeviation="1" flood-color="#1b2540" flood-opacity=".3" result="ds"/><feMerge><feMergeNode in="ds"/><feMergeNode in="hlc"/><feMergeNode in="dkc"/></feMerge></filter><filter id="f3s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2.5" stdDeviation="2" flood-color="#1b2540" flood-opacity=".28"/></filter><radialGradient id="vg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0b1630" stop-opacity=".3"/></radialGradient></defs><rect class="bgr" width="${VW}" height="${OV_H}" fill="${bg}"/><rect class="vg" width="${VW}" height="${OV_H}" fill="url(#vg)"/><g class="cells">${g}</g><g class="marks"></g></svg>`;fx3d.built();
+  $('pA').innerHTML=`<svg class="o3 din" viewBox="0 0 ${VW} ${OV_H}" xmlns="http://www.w3.org/2000/svg"><defs><filter id="f3" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation=".9" result="bl"/><feOffset in="bl" dx="-1" dy="-1.3" result="o1"/><feComposite in="SourceAlpha" in2="o1" operator="out" result="hl"/><feFlood flood-color="#fff" flood-opacity=".42"/><feComposite in2="hl" operator="in" result="hlc"/><feOffset in="bl" dx="1" dy="1.4" result="o2"/><feComposite in="SourceAlpha" in2="o2" operator="out" result="dk"/><feFlood flood-color="#1b2540" flood-opacity=".28"/><feComposite in2="dk" operator="in" result="dkc"/><feDropShadow in="SourceGraphic" dx="0" dy="1.8" stdDeviation="1" flood-color="#1b2540" flood-opacity=".3" result="ds"/><feMerge><feMergeNode in="ds"/><feMergeNode in="hlc"/><feMergeNode in="dkc"/></feMerge></filter><filter id="f3s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2.5" stdDeviation="2" flood-color="#1b2540" flood-opacity=".28"/></filter><radialGradient id="hg" cx="50%" cy="58%" r="52%"><stop offset="0" stop-color="#17407a" stop-opacity=".05"/><stop offset=".72" stop-color="#17407a" stop-opacity=".13"/><stop offset=".9" stop-color="#17407a" stop-opacity=".26"/><stop offset=".97" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="vg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0b1630" stop-opacity=".3"/></radialGradient></defs><rect class="bgr" width="${VW}" height="${OV_H}" fill="${bg}"/><rect class="vg" width="${VW}" height="${OV_H}" fill="url(#vg)"/><g class="cells">${g}</g><g class="marks"></g></svg>`;fx3d.built();
   $('pB').innerHTML='';
   $('fd').textContent=surv.total;$('ms').textContent=misses;$('dots').innerHTML='';
 }
